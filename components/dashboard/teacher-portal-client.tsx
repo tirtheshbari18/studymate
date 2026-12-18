@@ -436,7 +436,7 @@ export function TeacherPortalClient({
                           const nextSub = e.target.value;
                           setSubjectId(nextSub);
                           const firstCh = chapters.find((c) => c.subject_id === nextSub);
-                          if (firstCh) setChapterId(firstCh.id);
+                          setChapterId(firstCh?.id || "");
                         }}
                       >
                         {subjects.map((s) => (

@@ -554,7 +554,7 @@ export function AdminPanelClient({ admin }: { admin: UserProfile }) {
                       const nextSub = e.target.value;
                       setQSubId(nextSub);
                       const firstCh = chapters.find((c) => c.subject_id === nextSub);
-                      if (firstCh) setQChapId(firstCh.id);
+                      setQChapId(firstCh?.id || "");
                     }}
                   >
                     {subjects.map((s) => (

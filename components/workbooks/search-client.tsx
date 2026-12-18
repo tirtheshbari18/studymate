@@ -24,7 +24,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
   return (
     <>
       {parts.map((part, i) =>
-        regex.test(part) ? (
+        i % 2 === 1 ? (
           <mark
             key={i}
             className="rounded bg-blue-100 dark:bg-blue-900/70 px-0.5 text-blue-900 dark:text-blue-100"
