@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-labelledby="fbd-title">
+  <title id="fbd-title">Free Body Diagram of Simply Supported Beam with Point Load</title>
+  <rect width="720" height="340" fill="#ffffff" rx="12"/>
+  <text x="360" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f2942">Free Body Diagram: Simply Supported Beam AB (Demo Diagram)</text>
+
+  <!-- Dimension lines -->
+  <line x1="120" y1="265" x2="600" y2="265" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="120" y1="255" x2="120" y2="275" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="360" y1="255" x2="360" y2="275" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="600" y1="255" x2="600" y2="275" stroke="#64748b" stroke-width="1.5"/>
+  <text x="240" y="286" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#334155">a = L / 2</text>
+  <text x="480" y="286" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#334155">b = L / 2</text>
+  <text x="360" y="315" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a">Total Span L = a + b</text>
+
+  <!-- Applied Point Load P -->
+  <line x1="360" y1="68" x2="360" y2="148" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="360,158 352,140 368,140" fill="#dc2626"/>
+  <text x="376" y="96" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#dc2626">Load P = 20 kN</text>
+
+  <!-- Beam -->
+  <rect x="115" y="158" width="490" height="22" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+  <circle cx="120" cy="169" r="4" fill="#0f2942"/>
+  <circle cx="360" cy="169" r="4" fill="#dc2626"/>
+  <circle cx="600" cy="169" r="4" fill="#0f2942"/>
+  <text x="102" y="150" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f2942">A</text>
+  <text x="360" y="196" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f2942">C</text>
+  <text x="612" y="150" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f2942">B</text>
+
+  <!-- Pin Support at A & Reaction RA -->
+  <polygon points="120,180 102,210 138,210" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+  <line x1="120" y1="248" x2="120" y2="218" stroke="#15803d" stroke-width="3"/>
+  <polygon points="120,210 113,226 127,226" fill="#15803d"/>
+  <text x="120" y="246" dx="48" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#15803d">R_A = P/2</text>
+
+  <!-- Roller Support at B & Reaction RB -->
+  <polygon points="600,180 584,203 616,203" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+  <circle cx="590" cy="209" r="4.5" fill="#1e3a8a"/>
+  <circle cx="610" cy="209" r="4.5" fill="#1e3a8a"/>
+  <line x1="600" y1="248" x2="600" y2="220" stroke="#15803d" stroke-width="3"/>
+  <polygon points="600,213 593,229 607,229" fill="#15803d"/>
+  <text x="530" y="246" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#15803d">R_B = P/2</text>
+</svg>

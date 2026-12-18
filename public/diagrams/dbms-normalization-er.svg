@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-labelledby="er-title">
+  <title id="er-title">University Enrollment Entity Relationship Diagram</title>
+  <rect width="720" height="340" fill="#ffffff" rx="12"/>
+  <text x="360" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f2942">ER Diagram: Student-Course Enrollment &amp; Normalization (Demo)</text>
+
+  <!-- STUDENT Entity -->
+  <rect x="60" y="140" width="140" height="54" rx="6" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+  <text x="130" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f2942">STUDENT</text>
+
+  <!-- Attributes of Student -->
+  <ellipse cx="75" cy="82" rx="46" ry="20" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="75" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-decoration="underline" fill="#1e3a8a">Roll_No</text>
+  <line x1="95" y1="100" x2="115" y2="140" stroke="#64748b" stroke-width="1.5"/>
+
+  <ellipse cx="185" cy="82" rx="42" ry="20" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="185" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#1e3a8a">Name</text>
+  <line x1="175" y1="102" x2="150" y2="140" stroke="#64748b" stroke-width="1.5"/>
+
+  <!-- Relationship Diamond ENROLLS -->
+  <polygon points="360,122 425,167 360,212 295,167" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="360" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#92400e">ENROLLS</text>
+
+  <line x1="200" y1="167" x2="295" y2="167" stroke="#0f2942" stroke-width="2"/>
+  <text x="245" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f2942">M</text>
+
+  <line x1="425" y1="167" x2="520" y2="167" stroke="#0f2942" stroke-width="2"/>
+  <text x="472" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f2942">N</text>
+
+  <!-- COURSE Entity -->
+  <rect x="520" y="140" width="140" height="54" rx="6" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+  <text x="590" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f2942">COURSE</text>
+
+  <!-- Attributes of Course -->
+  <ellipse cx="545" cy="82" rx="48" ry="20" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="545" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-decoration="underline" fill="#1e3a8a">Course_ID</text>
+  <line x1="555" y1="102" x2="572" y2="140" stroke="#64748b" stroke-width="1.5"/>
+
+  <ellipse cx="648" cy="82" rx="42" ry="20" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="648" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#1e3a8a">Credits</text>
+  <line x1="636" y1="102" x2="615" y2="140" stroke="#64748b" stroke-width="1.5"/>
+
+  <!-- Normalized Tables note -->
+  <rect x="110" y="246" width="500" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="360" y="271" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">Relational Mapping (3NF): Student(Roll_No, Name) | Course(Course_ID, Credits)</text>
+  <text x="360" y="293" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#475569">Junction Table: Enrollment(Roll_No FK, Course_ID FK, Semester, Grade)</text>
+</svg>

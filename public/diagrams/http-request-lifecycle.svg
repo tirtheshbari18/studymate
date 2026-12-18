@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="http-title">
+  <title id="http-title">HTTP Client-Server Request-Response Lifecycle</title>
+  <rect width="720" height="320" fill="#ffffff" rx="12"/>
+  <text x="360" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f2942">HTTP Request-Response Lifecycle (Demo Diagram)</text>
+
+  <!-- Client -->
+  <rect x="55" y="95" width="160" height="145" rx="10" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/>
+  <text x="135" y="135" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f2942">Web Client</text>
+  <text x="135" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#475569">(Browser / App)</text>
+  <rect x="75" y="176" width="120" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="135" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e40af">DOM &amp; JS Engine</text>
+
+  <!-- Server -->
+  <rect x="505" y="95" width="160" height="145" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="585" y="135" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#14532d">Origin Server</text>
+  <text x="585" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#475569">(REST / SSR API)</text>
+  <rect x="525" y="176" width="120" height="44" rx="6" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="585" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#166534">PostgreSQL DB</text>
+
+  <!-- Request Arrow -->
+  <line x1="225" y1="130" x2="492" y2="130" stroke="#1d4ed8" stroke-width="3"/>
+  <polygon points="502,130 486,122 486,138" fill="#1d4ed8"/>
+  <text x="360" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">1. HTTP Request (GET / POST + Headers)</text>
+
+  <!-- Response Arrow -->
+  <line x1="495" y1="204" x2="228" y2="204" stroke="#15803d" stroke-width="3"/>
+  <polygon points="218,204 234,196 234,212" fill="#15803d"/>
+  <text x="360" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803d">2. HTTP Response (200 OK + HTML / JSON)</text>
+
+  <text x="360" y="286" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#475569">Stateless TCP/TLS transport with Status Codes (2xx Success, 4xx Client Error, 5xx Server Error)</text>
+</svg>

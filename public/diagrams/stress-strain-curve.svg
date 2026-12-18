@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-labelledby="ss-title">
+  <title id="ss-title">Stress-Strain Curve for Ductile Mild Steel</title>
+  <rect width="720" height="360" fill="#ffffff" rx="12"/>
+  <text x="360" y="32" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f2942">Stress-Strain Curve for Mild Steel (Demo Diagram)</text>
+
+  <!-- Axes -->
+  <line x1="90" y1="300" x2="660" y2="300" stroke="#0f2942" stroke-width="2.5"/>
+  <polygon points="668,300 654,294 654,306" fill="#0f2942"/>
+  <line x1="90" y1="300" x2="90" y2="55" stroke="#0f2942" stroke-width="2.5"/>
+  <polygon points="90,47 84,61 96,61" fill="#0f2942"/>
+
+  <text x="380" y="336" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f2942">Strain (ε = ΔL / L)</text>
+  <text x="38" y="180" text-anchor="middle" transform="rotate(-90 38 180)" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f2942">Stress (σ = F / A)</text>
+
+  <!-- Curve -->
+  <path d="M 90 300 L 160 155 Q 168 142 178 146 L 195 162 L 245 160 Q 340 82 435 84 Q 525 88 575 152" fill="none" stroke="#1d4ed8" stroke-width="3.5"/>
+
+  <!-- Key Points -->
+  <circle cx="160" cy="155" r="4.5" fill="#dc2626"/>
+  <text x="142" y="148" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">A (Prop. Limit)</text>
+
+  <circle cx="176" cy="146" r="4.5" fill="#0f2942"/>
+  <text x="184" y="135" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f2942">B (Upper Yield)</text>
+
+  <circle cx="245" cy="160" r="4.5" fill="#0f2942"/>
+  <text x="235" y="182" font-family="Arial, sans-serif" font-size="12" fill="#334155">C (Strain Hardening)</text>
+
+  <circle cx="435" cy="84" r="5" fill="#15803d"/>
+  <text x="435" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803d">D (Ultimate Tensile Stress)</text>
+
+  <circle cx="575" cy="152" r="5" fill="#dc2626"/>
+  <text x="586" y="150" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">E (Fracture)</text>
+
+  <!-- Elastic region shading -->
+  <polygon points="90,300 160,155 160,300" fill="#dbeafe" opacity="0.55"/>
+  <text x="132" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#1e40af">Elastic</text>
+  <text x="360" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#475569">Plastic Region (Permanent Deformation)</text>
+</svg>

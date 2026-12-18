@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-labelledby="ohm-title">
+  <title id="ohm-title">Ohm's Law Verification Circuit Diagram</title>
+  <rect width="720" height="340" fill="#ffffff" rx="12"/>
+  <text x="360" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f2942">Ohm's Law Circuit Diagram: V = I × R (Demo Diagram)</text>
+
+  <!-- Main Loop Wires -->
+  <polyline points="140,110 140,255 580,255 580,110" fill="none" stroke="#0f2942" stroke-width="2.5"/>
+  <line x1="140" y1="110" x2="230" y2="110" stroke="#0f2942" stroke-width="2.5"/>
+  <line x1="286" y1="110" x2="410" y2="110" stroke="#0f2942" stroke-width="2.5"/>
+  <line x1="505" y1="110" x2="580" y2="110" stroke="#0f2942" stroke-width="2.5"/>
+
+  <!-- Ammeter in series -->
+  <circle cx="258" cy="110" r="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="258" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1d4ed8">A</text>
+  <text x="258" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">Ammeter (Series)</text>
+
+  <!-- Resistor R -->
+  <polyline points="410,110 422,94 436,126 450,94 464,126 478,94 492,126 505,110" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <text x="458" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">Resistor R</text>
+
+  <!-- Voltmeter in parallel across R -->
+  <polyline points="400,110 400,185 430,185" fill="none" stroke="#15803d" stroke-width="2"/>
+  <polyline points="515,110 515,185 485,185" fill="none" stroke="#15803d" stroke-width="2"/>
+  <circle cx="458" cy="185" r="26" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="458" y="191" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15803d">V</text>
+  <text x="458" y="230" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803d">Voltmeter (Parallel)</text>
+
+  <!-- Battery on bottom wire -->
+  <rect x="300" y="242" width="120" height="26" fill="#ffffff"/>
+  <line x1="335" y1="234" x2="335" y2="276" stroke="#0f2942" stroke-width="3.5"/>
+  <line x1="352" y1="244" x2="352" y2="266" stroke="#0f2942" stroke-width="2.5"/>
+  <line x1="369" y1="234" x2="369" y2="276" stroke="#0f2942" stroke-width="3.5"/>
+  <line x1="386" y1="244" x2="386" y2="266" stroke="#0f2942" stroke-width="2.5"/>
+  <line x1="300" y1="255" x2="335" y2="255" stroke="#0f2942" stroke-width="2.5"/>
+  <line x1="386" y1="255" x2="420" y2="255" stroke="#0f2942" stroke-width="2.5"/>
+  <text x="360" y="302" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f2942">DC Battery Source (+ / −)</text>
+
+  <!-- Current direction arrow -->
+  <text x="176" y="98" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">I →</text>
+</svg>
