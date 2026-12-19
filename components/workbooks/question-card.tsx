@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { QuestionWithDetails } from "@/types";
@@ -9,7 +9,7 @@ export function QuestionCard({ item }: { item: QuestionWithDetails }) {
   const href = `/subjects/${subject.slug}/${chapter.slug}/${question.slug}`;
 
   return (
-    <Card className="group transition-all hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-md">
+    <Card className="group transition-all hover:border-[#c89b3c] hover:shadow-md">
       <CardContent className="p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -18,35 +18,30 @@ export function QuestionCard({ item }: { item: QuestionWithDetails }) {
               {question.difficulty}
             </Badge>
             {question.is_important && (
-              <Badge variant="warning">
+              <Badge variant="gold">
                 <Sparkles className="h-3 w-3" /> Important
-              </Badge>
-            )}
-            {question.is_demo && (
-              <Badge variant="outline" className="text-[11px]">
-                Demo Sample
               </Badge>
             )}
           </div>
 
-          {question.is_teacher_verified && question.verification_status === "PUBLISHED" ? (
+          {question.is_faculty_reviewed ? (
             <Badge variant="success">
-              <CheckCircle2 className="h-3 w-3" /> Teacher Reviewed
+              <CheckCircle2 className="h-3 w-3" /> Faculty Reviewed (Demo)
             </Badge>
           ) : (
             <Badge variant="warning">
-              <Clock className="h-3 w-3" /> Pending Review
+              <FileText className="h-3 w-3" /> Demo Sample (Not Official)
             </Badge>
           )}
         </div>
 
         <div>
-          <div className="text-xs font-medium text-blue-700 dark:text-blue-400">
+          <div className="text-xs font-medium text-blue-800 dark:text-[#e5be67]">
             {subject.title} ({subject.code}) • {chapter.title}
           </div>
           <Link
             href={href}
-            className="mt-1 block text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"
+            className="mt-1 block text-base font-bold text-[#0b1f3a] dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-[#e5be67] transition-colors"
           >
             {question.question_number}: {question.title}
           </Link>
@@ -72,9 +67,9 @@ export function QuestionCard({ item }: { item: QuestionWithDetails }) {
           <span>Est. Length: {question.estimated_length}</span>
           <Link
             href={href}
-            className="inline-flex items-center gap-1 font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[#0b1f3a] dark:text-[#e5be67] hover:underline"
           >
-            Open Model Answer <ArrowRight className="h-3.5 w-3.5" />
+            Open Structured Answer <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </CardContent>

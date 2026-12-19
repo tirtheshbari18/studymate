@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       estimated_length: input.estimated_length,
       is_important: input.is_important,
       verification_status: status,
-      is_teacher_verified: false, // Admin creation alone never falsely claims teacher verification
+      is_faculty_reviewed: false,
       author_id: admin.id,
       author_name: admin.full_name,
       is_demo: true,
@@ -97,6 +97,7 @@ export async function POST(req: NextRequest) {
       steps: input.steps,
       code_blocks: input.code_blocks,
       formulas: input.formulas,
+      tables: input.tables,
       examples: input.examples,
       applications: input.applications,
       conclusion: input.conclusion,

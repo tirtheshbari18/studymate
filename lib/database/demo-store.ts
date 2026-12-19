@@ -6,8 +6,8 @@ import { createInitialDemoData, type DemoDatabaseState } from "@/supabase/seed/d
 
 function getDataDir(): string {
   return process.env.VERCEL
-    ? path.join(os.tmpdir(), "examease-data")
-    : path.join(process.cwd(), ".examease-data");
+    ? path.join(os.tmpdir(), "kce-data")
+    : path.join(process.cwd(), ".kce-data");
 }
 
 function getDbFile(): string {
@@ -29,7 +29,6 @@ function persistAtomic(state: DemoDatabaseState): number {
     renameSync(tempFile, dbFile);
     return statSync(dbFile).mtimeMs;
   } catch {
-    // Graceful in-memory fallback for strictly read-only serverless runtimes
     return Date.now();
   }
 }
@@ -44,7 +43,13 @@ function ensureInitialized(): DemoDatabaseState {
       }
       const raw = readFileSync(dbFile, "utf8");
       const parsed = JSON.parse(raw) as DemoDatabaseState;
-      if (parsed && Array.isArray(parsed.questions) && Array.isArray(parsed.profiles)) {
+      if (
+        parsed &&
+        Array.isArray(parsed.questions) &&
+        Array.isArray(parsed.profiles) &&
+        Array.isArray(parsed.departments) &&
+        parsed.website_settings
+      ) {
         memoryCache = { mtimeMs, state: parsed };
         return parsed;
       }
@@ -67,7 +72,6 @@ export function readDemoDb(): DemoDatabaseState {
 
 export function mutateDemoDb<T>(mutator: (db: DemoDatabaseState) => T): Promise<T> {
   const run = writeChain.then(() => {
-    // Refresh from disk if file exists so cross-route workers stay synchronized
     if (existsSync(getDbFile())) {
       memoryCache = null;
     }

@@ -84,12 +84,12 @@ export function PrintClient({
       {/* A4 Print Cover */}
       <div className="rounded-xl border border-slate-300 bg-white p-8 text-slate-900 print-page-break-after">
         <div className="border-b-2 border-[#0f2942] pb-4 mb-6">
-          <div className="text-xs font-bold uppercase tracking-widest text-blue-700">
-            ExamEase A4 Examination Answer Workbook
+          <div className="text-xs font-bold uppercase tracking-widest text-[#9a7222]">
+            Kasturi College of Engineering — A4 Study Workbook
           </div>
-          <h2 className="mt-2 text-2xl font-extrabold text-[#0f2942]">{title}</h2>
+          <h2 className="mt-2 text-2xl font-extrabold text-[#0b1f3a]">{title}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Study Smarter. Write Better. Score Better. • Generated {new Date().toLocaleDateString("en-IN")}
+            Structured Revision Material • Generated {new Date().toLocaleDateString("en-IN")}
           </p>
         </div>
 
@@ -107,8 +107,8 @@ export function PrintClient({
           ))}
         </ol>
         <p className="mt-8 text-xs text-slate-500 border-t border-slate-200 pt-3">
-          Demonstration Notice: ExamEase sample answers illustrate exam-writing presentation. Verify
-          against your official university or board syllabus.
+          Demonstration Notice: Sample answers illustrate structured answer formatting for Kasturi
+          College of Engineering and are not official university or examination board solutions.
         </p>
       </div>
 

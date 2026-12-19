@@ -6,7 +6,7 @@ import { verificationDecisionSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await requireRole(["teacher", "admin"]);
+    const user = await requireRole(["faculty", "admin"]);
     const body = await req.json();
     const parsed = verificationDecisionSchema.safeParse(body);
     if (!parsed.success) {
@@ -18,18 +18,18 @@ export async function POST(req: NextRequest) {
 
     const { question_id, decision, comments } = parsed.data;
     const db = readDemoDb();
-    const teacherProfile = db.teacher_profiles.find((tp) => tp.user_id === user.id);
+    const facultyProfile = db.faculty.find((f) => f.user_id === user.id);
 
-    if (user.role !== "admin" && !teacherProfile?.can_approve) {
+    if (user.role !== "admin" && !facultyProfile?.can_approve) {
       return NextResponse.json(
-        { error: "Only authorized teacher reviewers or administrators can approve/reject content." },
+        { error: "Only authorized faculty reviewers or administrators can approve/reject content." },
         { status: 403 }
       );
     }
 
     if (decision === "PUBLISHED" && user.role !== "admin") {
       return NextResponse.json(
-        { error: "Only administrators can transition approved answers to PUBLISHED." },
+        { error: "Only administrators can transition approved items to PUBLISHED." },
         { status: 403 }
       );
     }
@@ -43,35 +43,29 @@ export async function POST(req: NextRequest) {
       q.updated_at = now;
 
       if (decision === "APPROVED") {
-        q.is_teacher_verified = true;
-        q.verified_by_id = user.id;
-        q.verified_by_name =
-          teacherProfile?.public_display_authorized === false
+        q.is_faculty_reviewed = true;
+        q.reviewed_by_id = user.id;
+        q.reviewed_by_name =
+          facultyProfile?.public_display_authorized === false
             ? "Authorized Reviewer"
             : user.full_name;
-        q.verified_at = now;
+        q.reviewed_at = now;
       } else if (decision === "REJECTED" || decision === "UNDER_REVIEW") {
-        q.is_teacher_verified = false;
-        q.verified_by_id = null;
-        q.verified_by_name = null;
-        q.verified_at = null;
+        q.is_faculty_reviewed = false;
+        q.reviewed_by_id = null;
+        q.reviewed_by_name = null;
+        q.reviewed_at = null;
       }
 
-      const sub = state.teacher_submissions.find((s) => s.question_id === question_id);
-      if (sub) {
-        sub.status = decision;
-        sub.updated_at = now;
-      }
-
-      state.verification_reviews.unshift({
-        id: `vr-${Date.now()}`,
+      state.content_approvals.unshift({
+        id: `ca-${Date.now()}`,
         question_id,
-        submission_id: sub?.id ?? null,
+        submitted_by_id: q.author_id || user.id,
         reviewer_id: user.id,
         reviewer_name: user.full_name,
         decision,
         comments,
-        reviewed_at: now,
+        created_at: now,
       });
 
       if (q.author_id) {
@@ -81,7 +75,7 @@ export async function POST(req: NextRequest) {
           type: "review_completed",
           title: `Review Update: ${decision}`,
           message: `"${q.title.slice(0, 60)}" marked ${decision}: ${comments}`,
-          link_url: "/teacher",
+          link_url: "/faculty-portal",
           is_read: false,
           created_at: now,
         });
@@ -98,7 +92,7 @@ export async function POST(req: NextRequest) {
       actorId: user.id,
       actorEmail: user.email,
       actorRole: user.role,
-      action: `VERIFICATION_${decision}`,
+      action: `CONTENT_REVIEW_${decision}`,
       entityType: "question",
       entityId: question_id,
       details: comments,

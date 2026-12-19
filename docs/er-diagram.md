@@ -1,40 +1,61 @@
-# ExamEase Database Entity-Relationship Diagram
+# Kasturi College of Engineering — Database Schema & Entity-Relationship Diagram
 
-The relational schema is defined in [`supabase/migrations/001_initial_schema.sql`](../supabase/migrations/001_initial_schema.sql) and secured via [`supabase/migrations/002_rls_policies.sql`](../supabase/migrations/002_rls_policies.sql).
+The PostgreSQL schema in `supabase/migrations/001_initial_schema.sql` models both the institutional college CMS/portals and the 8-level academic & study-resource hierarchy (`College -> Course -> Branch -> Academic Year -> Semester -> Subject -> Unit -> Chapter -> Topic -> Question -> Answer`).
+
+## Core Entity-Relationship Diagram
 
 ```mermaid
 erDiagram
-    UNIVERSITIES ||--o{ COURSES : offers
-    EDUCATION_BOARDS ||--o{ COURSES : offers
-    EDUCATION_LEVELS ||--o{ STANDARDS : defines
-    EDUCATION_LEVELS ||--o{ COURSES : classifies
-    COURSES ||--o{ BRANCHES : contains
-    COURSES ||--o{ ACADEMIC_YEARS : spans
-    BRANCHES ||--o{ SEMESTERS : schedules
-    SEMESTERS ||--o{ SUBJECTS : includes
+    WEBSITE_SETTINGS {
+        text id PK
+        text college_name
+        text hero_heading
+        text affiliation_status
+        jsonb stats_json
+    }
+
+    ROLES ||--o{ PERMISSIONS : grants
+    DEPARTMENTS ||--o{ BRANCHES : houses
+    COURSES ||--o{ BRANCHES : structures
+    ACADEMIC_YEARS ||--o{ SEMESTERS : spans
+    BRANCHES ||--o{ SUBJECTS : includes
+    SEMESTERS ||--o{ SUBJECTS : schedules
     SUBJECTS ||--o{ UNITS : organizes
-    SUBJECTS ||--o{ CHAPTERS : contains
-    UNITS ||--o{ CHAPTERS : groups
-    CHAPTERS ||--o{ TOPICS : covers
-    CHAPTERS ||--o{ QUESTIONS : holds
+    UNITS ||--o{ CHAPTERS : contains
+    CHAPTERS ||--o{ TOPICS : subdivides
+
+    PROFILES ||--o| FACULTY : extends
+    PROFILES ||--o| STUDENTS : extends
+    DEPARTMENTS ||--o{ FACULTY : employs
+    DEPARTMENTS ||--o{ STUDENTS : enrolls
+
+    CHAPTERS ||--o{ QUESTIONS : stores
+    TOPICS ||--o{ QUESTIONS : tags
     QUESTIONS ||--|| ANSWERS : has
-    ANSWERS ||--o{ ANSWER_KEYWORDS : highlights
-    SUBJECTS ||--o{ DIAGRAMS : stores
-    SUBJECTS ||--o{ RESOURCES : attaches
+    QUESTIONS ||--o{ DIAGRAMS : includes
+    QUESTIONS ||--o{ CONTENT_APPROVALS : tracks
+
+    SUBJECTS ||--o{ STUDY_MATERIALS : attaches
+    SUBJECTS ||--o{ ASSIGNMENTS : assigns
+    DEPARTMENTS ||--o{ NOTICES : publishes
+    DEPARTMENTS ||--o{ EVENTS : hosts
+    EVENTS ||--o{ GALLERIES : showcases
 
     PROFILES ||--o{ BOOKMARKS : saves
-    QUESTIONS ||--o{ BOOKMARKS : bookmarked_in
-    PROFILES ||--o{ COLLECTIONS : creates
-    COLLECTIONS ||--o{ COLLECTION_QUESTIONS : maps
-    QUESTIONS ||--o{ COLLECTION_QUESTIONS : included_in
-    PROFILES ||--o{ STUDENT_PROGRESS : tracks
-    PROFILES ||--o{ STUDY_HISTORY : logs
-    PROFILES ||--o{ PERSONAL_NOTES : writes
-
-    PROFILES ||--o| TEACHER_PROFILES : extends
-    PROFILES ||--o{ TEACHER_SUBMISSIONS : submits
-    QUESTIONS ||--o{ VERIFICATION_REVIEWS : audited_by
-    QUESTIONS ||--o{ CONTENT_REPORTS : flagged_in
+    PROFILES ||--o{ STUDENT_NOTES : writes
+    PROFILES ||--o{ PROGRESS : logs
     PROFILES ||--o{ NOTIFICATIONS : receives
+    PROFILES ||--o{ DOWNLOADS : records
     PROFILES ||--o{ AUDIT_LOGS : triggers
 ```
+
+## Implemented Tables (`001_initial_schema.sql`)
+
+- **Access Control & Settings**: `roles`, `permissions`, `website_settings`, `audit_logs`
+- **Institutional Structure & People**: `departments`, `profiles`, `faculty`, `students`
+- **Academic Hierarchy**: `courses`, `branches`, `academic_years`, `semesters`, `subjects`, `units`, `chapters`, `topics`
+- **Question Bank & Study Resources**: `questions`, `answers`, `diagrams`, `study_materials`, `assignments`, `content_approvals`
+- **Campus Communication & Enquiries**: `notices`, `events`, `galleries`, `admissions_enquiries`, `contact_messages`, `feedback`
+- **Personalized Student Activity**: `bookmarks`, `student_notes`, `progress`, `notifications`, `downloads`
+
+Additional local demonstration helper collections in `DemoDatabaseState` (`types/index.ts`) include `collections`, `study_history`, `revision_targets`, `academic_calendar`, `timetable`, `student_projects`, `facilities`, `content_reports`, and `search_logs`.

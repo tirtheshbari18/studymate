@@ -90,21 +90,25 @@ export async function downloadVisualWorkbookPdf(opts: {
   });
 
   // Cover page
-  doc.setFillColor(15, 41, 66);
+  doc.setFillColor(11, 31, 58);
   doc.rect(0, 0, pageWidth, 64, "F");
+  doc.setFillColor(200, 155, 60);
+  doc.rect(0, 61, pageWidth, 3, "F");
+
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
-  doc.text("EXAMEASE", margin, 27);
+  doc.setFontSize(18);
+  doc.text("KASTURI COLLEGE OF ENGINEERING", margin, 26);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10.5);
-  doc.text("Study Smarter. Write Better. Score Better.", margin, 36);
+  doc.text("Academic Study Resource & Question Bank Workbook", margin, 36);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
-  doc.text("CHAPTER-WISE & MARKS-WISE ANSWER WORKBOOK", margin, 48);
+  doc.setTextColor(229, 190, 103);
+  doc.text("STRUCTURED STUDY MATERIAL (DEMONSTRATION SAMPLE)", margin, 48);
 
-  doc.setTextColor(15, 41, 66);
-  doc.setFontSize(19);
+  doc.setTextColor(11, 31, 58);
+  doc.setFontSize(18);
   const titleLines = doc.splitTextToSize(cleanPdfText(opts.title), usableWidth);
   doc.text(titleLines, margin, 86);
 
@@ -116,36 +120,35 @@ export async function downloadVisualWorkbookPdf(opts: {
   y += 18;
 
   doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(191, 219, 254);
+  doc.setDrawColor(203, 213, 225);
   doc.roundedRect(margin, y, usableWidth, 48, 3, 3, "FD");
   doc.setFontSize(10);
-  doc.setTextColor(15, 41, 66);
+  doc.setTextColor(11, 31, 58);
   const metaPairs = [
-    ["University / Board:", first?.university?.name || first?.education_board?.name || "ExamEase Demo"],
+    ["Institution:", "Kasturi College of Engineering"],
+    ["Department:", first?.department?.name || "Engineering (Demo)"],
     ["Subject:", first ? `${first.subject.title} (${first.subject.code})` : "Multiple Subjects"],
-    ["Semester / Standard:", first?.semester?.name || first?.standard?.name || "All Levels"],
-    ["Questions Included:", String(opts.items.length)],
-    ["Generated On:", dateStr],
+    ["Semester:", first?.semester?.name || "All Semesters"],
+    ["Questions Included:", `${opts.items.length}  |  Generated: ${dateStr}`],
   ];
   let my = y + 9;
   for (const [k, v] of metaPairs) {
     doc.setFont("helvetica", "bold");
     doc.text(k, margin + 5, my);
     doc.setFont("helvetica", "normal");
-    doc.text(cleanPdfText(v), margin + 48, my);
+    doc.text(cleanPdfText(v), margin + 45, my);
     my += 8;
   }
 
-  // Attribution footer on cover
   doc.setFillColor(254, 243, 199);
   doc.roundedRect(margin, pageHeight - 44, usableWidth, 20, 2, 2, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(146, 64, 14);
-  doc.text("Demonstration Content & Attribution Notice", margin + 4, pageHeight - 36);
+  doc.text("Demonstration Notice", margin + 4, pageHeight - 36);
   doc.setFont("helvetica", "normal");
   doc.text(
-    "ExamEase illustrative educational answers. Verify syllabus specifics with your official university/board curriculum.",
+    "Kasturi College of Engineering illustrative study material. Sample answers are not official examination directives.",
     margin + 4,
     pageHeight - 30,
     { maxWidth: usableWidth - 8 }
@@ -198,18 +201,17 @@ export async function downloadVisualWorkbookPdf(opts: {
     doc.setDrawColor(147, 197, 253);
     doc.roundedRect(margin, curY, usableWidth, 11, 2, 2, "FD");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.5);
-    doc.setTextColor(30, 58, 138);
+    doc.setFontSize(9);
+    doc.setTextColor(11, 31, 58);
+    const reviewLabel = question.is_faculty_reviewed ? "Faculty Reviewed (Demo)" : "Demo Sample (Not Official)";
     doc.text(
-      `${question.question_number}  |  ${question.marks} Marks  |  ${question.difficulty.toUpperCase()}  |  ${
-        question.is_teacher_verified ? "Teacher Reviewed (Demo)" : "Pending Review"
-      }`,
+      `${question.question_number}  |  ${question.marks} Marks  |  ${question.difficulty.toUpperCase()}  |  ${reviewLabel}`,
       margin + 4,
       curY + 7
     );
     curY += 15;
 
-    writeText(`${i + 1}. ${question.title}`, { bold: true, size: 12, color: [15, 41, 66] });
+    writeText(`${i + 1}. ${question.title}`, { bold: true, size: 12, color: [11, 31, 58] });
     writeText(`${subject.title} • ${chapter.title} • Est. Length: ${question.estimated_length}`, {
       size: 8.5,
       color: [100, 116, 139],
@@ -224,24 +226,24 @@ export async function downloadVisualWorkbookPdf(opts: {
       });
     }
     if (answer.introduction) {
-      writeText("Introduction:", { bold: true, color: [15, 41, 66] });
+      writeText("Introduction:", { bold: true, color: [11, 31, 58] });
       writeText(answer.introduction, { indent: 3 });
     }
     if (answer.definition) {
-      writeText("Definition:", { bold: true, color: [15, 41, 66] });
+      writeText("Definition:", { bold: true, color: [11, 31, 58] });
       writeText(answer.definition, { indent: 3 });
     }
     for (const sec of answer.sections) {
-      writeText(sec.heading, { bold: true, color: [15, 41, 66] });
+      writeText(sec.heading, { bold: true, color: [11, 31, 58] });
       writeText(sec.content, { indent: 3 });
       for (const pt of sec.points || []) writeText(`- ${pt}`, { indent: 6 });
     }
     if (answer.steps.length > 0) {
-      writeText("Step-by-Step Working:", { bold: true, color: [15, 41, 66] });
+      writeText("Step-by-Step Working:", { bold: true, color: [11, 31, 58] });
       answer.steps.forEach((s, idx) => writeText(`Step ${idx + 1}: ${s}`, { indent: 5 }));
     }
     if (answer.formulas.length > 0) {
-      writeText("Formulas:", { bold: true, color: [15, 41, 66] });
+      writeText("Formulas:", { bold: true, color: [11, 31, 58] });
       for (const f of answer.formulas) {
         writeText(`${f.title}: ${f.latex}`, { bold: true, indent: 4, color: [30, 58, 138] });
       }
@@ -276,11 +278,11 @@ export async function downloadVisualWorkbookPdf(opts: {
     }
 
     if (answer.examples.length > 0) {
-      writeText("Examples:", { bold: true, color: [15, 41, 66] });
+      writeText("Examples:", { bold: true, color: [11, 31, 58] });
       for (const ex of answer.examples) writeText(`- ${ex}`, { indent: 4 });
     }
     if (answer.conclusion) {
-      writeText("Conclusion:", { bold: true, color: [15, 41, 66] });
+      writeText("Conclusion:", { bold: true, color: [11, 31, 58] });
       writeText(answer.conclusion, { indent: 3 });
     }
     if (answer.exam_tip) {
@@ -300,8 +302,8 @@ export async function downloadVisualWorkbookPdf(opts: {
       doc.line(margin, 15, pageWidth - margin, 15);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.5);
-      doc.setTextColor(30, 58, 138);
-      doc.text("ExamEase Workbook", margin, 12);
+      doc.setTextColor(11, 31, 58);
+      doc.text("Kasturi College of Engineering", margin, 12);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 116, 139);
       doc.text(cleanPdfText(opts.title).slice(0, 52), pageWidth - margin, 12, { align: "right" });
@@ -311,7 +313,7 @@ export async function downloadVisualWorkbookPdf(opts: {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(100, 116, 139);
-    doc.text("ExamEase • Study Smarter. Write Better. Score Better.", margin, pageHeight - 9);
+    doc.text("Kasturi College of Engineering • Study Resource Workbook (Demo)", margin, pageHeight - 9);
     doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, pageHeight - 9, { align: "right" });
   }
 
@@ -320,6 +322,6 @@ export async function downloadVisualWorkbookPdf(opts: {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
-      .slice(0, 60) || "examease-workbook";
+      .slice(0, 60) || "kasturi-college-workbook";
   doc.save(`${safeName}.pdf`);
 }

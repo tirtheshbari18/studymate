@@ -9,9 +9,9 @@ import type { Answer, Question } from "@/types";
 
 export async function GET() {
   try {
-    const user = await requireRole(["teacher", "admin"]);
+    const user = await requireRole(["faculty", "admin"]);
     const db = readDemoDb();
-    const teacherProfile = db.teacher_profiles.find((tp) => tp.user_id === user.id) ?? null;
+    const facultyProfile = db.faculty.find((f) => f.user_id === user.id) ?? null;
 
     const mySubmissions = db.questions
       .filter((q) => !q.is_archived && q.author_id === user.id)
@@ -26,26 +26,54 @@ export async function GET() {
       )
       .map((q) => ({
         details: hydrateQuestionDetails(db, q.id),
-        reviews: db.verification_reviews.filter((r) => r.question_id === q.id),
+        approvals: db.content_approvals.filter((r) => r.question_id === q.id),
       }))
       .filter((item) => item.details !== null);
 
+    const authorizedSubjectIds =
+      user.role === "admin"
+        ? db.subjects.map((s) => s.id)
+        : facultyProfile?.subject_ids ?? [];
+
+    const myAssignments = db.assignments.filter(
+      (a) => user.role === "admin" || a.faculty_id === user.id || authorizedSubjectIds.includes(a.subject_id)
+    );
+
+    const myMaterials = db.study_materials.filter(
+      (m) =>
+        user.role === "admin" ||
+        m.uploaded_by === user.id ||
+        (m.subject_id && authorizedSubjectIds.includes(m.subject_id))
+    );
+
+    const studentFeedback = db.feedback.filter(
+      (fb) =>
+        user.role === "admin" ||
+        !fb.subject_id ||
+        authorizedSubjectIds.includes(fb.subject_id) ||
+        fb.department_id === facultyProfile?.department_id
+    );
+
     return NextResponse.json({
-      teacherProfile,
+      facultyProfile,
+      authorizedSubjectIds,
       mySubmissions,
       reviewQueue,
+      myAssignments,
+      myMaterials,
+      studentFeedback,
     });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Failed to load teacher workspace." }, { status: 500 });
+    return NextResponse.json({ error: "Failed to load faculty workspace." }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await requireRole(["teacher", "admin"]);
+    const user = await requireRole(["faculty", "admin"]);
     const body = await req.json();
     const parsed = questionSubmissionSchema.safeParse(body);
     if (!parsed.success) {
@@ -57,6 +85,18 @@ export async function POST(req: NextRequest) {
 
     const input = parsed.data;
     const db = readDemoDb();
+
+    // Server-side subject authorization enforcement for faculty
+    if (user.role === "faculty") {
+      const fac = db.faculty.find((f) => f.user_id === user.id);
+      if (fac && fac.subject_ids.length > 0 && !fac.subject_ids.includes(input.subject_id)) {
+        return NextResponse.json(
+          { error: "You are not authorized to submit content for this subject." },
+          { status: 403 }
+        );
+      }
+    }
+
     const subject = db.subjects.find((s) => s.id === input.subject_id);
     const chapter = db.chapters.find(
       (c) => c.id === input.chapter_id && c.subject_id === input.subject_id
@@ -92,10 +132,10 @@ export async function POST(req: NextRequest) {
       estimated_length: input.estimated_length,
       is_important: input.is_important,
       verification_status: status,
-      is_teacher_verified: false,
-      verified_by_id: null,
-      verified_by_name: null,
-      verified_at: null,
+      is_faculty_reviewed: false,
+      reviewed_by_id: null,
+      reviewed_by_name: null,
+      reviewed_at: null,
       author_id: user.id,
       author_name: user.full_name,
       is_demo: true,
@@ -114,6 +154,7 @@ export async function POST(req: NextRequest) {
       steps: input.steps,
       code_blocks: input.code_blocks,
       formulas: input.formulas,
+      tables: input.tables,
       examples: input.examples,
       applications: input.applications,
       conclusion: input.conclusion,
@@ -128,16 +169,15 @@ export async function POST(req: NextRequest) {
     await mutateDemoDb((state) => {
       state.questions.unshift(question);
       state.answers.unshift(answer);
-      state.teacher_submissions.unshift({
-        id: `ts-${Date.now()}`,
-        teacher_id: user.id,
+      state.content_approvals.unshift({
+        id: `ca-${Date.now()}`,
         question_id: qId,
-        status,
-        notes: input.submit_for_review
-          ? "Submitted via Teacher Portal for peer review."
-          : "Saved as teacher draft.",
-        submitted_at: now,
-        updated_at: now,
+        submitted_by_id: user.id,
+        decision: status,
+        comments: input.submit_for_review
+          ? "Submitted via Faculty Portal for academic review."
+          : "Saved as faculty draft.",
+        created_at: now,
       });
     });
 
@@ -145,7 +185,7 @@ export async function POST(req: NextRequest) {
       actorId: user.id,
       actorEmail: user.email,
       actorRole: user.role,
-      action: status === "SUBMITTED" ? "TEACHER_SUBMITTED_QUESTION" : "TEACHER_SAVED_DRAFT",
+      action: status === "SUBMITTED" ? "FACULTY_SUBMITTED_QUESTION" : "FACULTY_SAVED_DRAFT",
       entityType: "question",
       entityId: qId,
       details: `${question.title} (${question.marks}M)`,
@@ -156,13 +196,13 @@ export async function POST(req: NextRequest) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Failed to save teacher submission." }, { status: 500 });
+    return NextResponse.json({ error: "Failed to save faculty submission." }, { status: 500 });
   }
 }
 
 export async function PATCH(req: NextRequest) {
   try {
-    const user = await requireRole(["teacher", "admin"]);
+    const user = await requireRole(["faculty", "admin"]);
     const body = await req.json();
     const questionId = typeof body.question_id === "string" ? body.question_id : "";
     if (!questionId) {
@@ -192,10 +232,10 @@ export async function PATCH(req: NextRequest) {
       q.estimated_length = input.estimated_length;
       q.is_important = input.is_important;
       q.verification_status = input.submit_for_review ? "SUBMITTED" : "DRAFT";
-      q.is_teacher_verified = false;
-      q.verified_at = null;
-      q.verified_by_id = null;
-      q.verified_by_name = null;
+      q.is_faculty_reviewed = false;
+      q.reviewed_at = null;
+      q.reviewed_by_id = null;
+      q.reviewed_by_name = null;
       q.updated_at = now;
 
       a.template_type = input.template_type;
@@ -205,6 +245,7 @@ export async function PATCH(req: NextRequest) {
       a.steps = input.steps;
       a.code_blocks = input.code_blocks;
       a.formulas = input.formulas;
+      a.tables = input.tables;
       a.examples = input.examples;
       a.applications = input.applications;
       a.conclusion = input.conclusion;

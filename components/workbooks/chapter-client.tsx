@@ -11,21 +11,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/state-blocks";
 import { QuestionCard } from "@/components/workbooks/question-card";
 import { downloadVisualWorkbookPdf } from "@/lib/pdf/client-pdf";
-import type { Chapter, Diagram, QuestionWithDetails, StudyResource, Subject } from "@/types";
+import type { Chapter, Diagram, QuestionWithDetails, StudyMaterial, Subject } from "@/types";
 
 export function ChapterClient({
   subject,
   chapter,
   questions,
   diagrams,
-  resources,
+  materials,
   relatedChapters,
 }: {
   subject: Subject;
   chapter: Chapter;
   questions: QuestionWithDetails[];
   diagrams: Diagram[];
-  resources: StudyResource[];
+  materials: StudyMaterial[];
   relatedChapters: Chapter[];
 }) {
   const { user } = useAppContext();
@@ -267,8 +267,8 @@ export function ChapterClient({
         </div>
       )}
 
-      {/* Diagrams & Study Resources */}
-      {(diagrams.length > 0 || resources.length > 0) && (
+      {/* Diagrams & Study Materials */}
+      {(diagrams.length > 0 || materials.length > 0) && (
         <div className="grid gap-4 md:grid-cols-2">
           {diagrams.length > 0 && (
             <Card>
@@ -278,6 +278,7 @@ export function ChapterClient({
                 </h2>
                 {diagrams.map((d) => (
                   <div key={d.id} className="rounded-xl border border-slate-200 bg-white p-3">
+                    { }
                     <img
                       src={d.image_url}
                       alt={d.alt_text}
@@ -289,25 +290,25 @@ export function ChapterClient({
               </CardContent>
             </Card>
           )}
-          {resources.length > 0 && (
+          {materials.length > 0 && (
             <Card>
               <CardContent className="p-5 space-y-3">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  Study Resources
+                  Study Resources &amp; Downloads
                 </h2>
-                {resources.map((r) => (
-                  <Link
-                    key={r.id}
-                    href={r.url}
-                    className="block rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 hover:border-blue-400"
+                {materials.map((m) => (
+                  <a
+                    key={m.id}
+                    href={m.file_url}
+                    className="block rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 hover:border-[#c89b3c]"
                   >
-                    <div className="text-sm font-bold text-blue-700 dark:text-blue-400">
-                      {r.title}
+                    <div className="text-sm font-bold text-[#0b1f3a] dark:text-[#e5be67]">
+                      {m.title}
                     </div>
                     <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                      {r.description}
+                      {m.description}
                     </p>
-                  </Link>
+                  </a>
                 ))}
               </CardContent>
             </Card>

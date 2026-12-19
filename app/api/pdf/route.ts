@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { mutateDemoDb, readDemoDb } from "@/lib/database/demo-store";
-import { generateWorkbookPdfBuffer } from "@/lib/pdf/server-pdf";
+import {
+  generateInstitutionalDocumentPdfBuffer,
+  generateWorkbookPdfBuffer,
+} from "@/lib/pdf/server-pdf";
 import { hydrateQuestionDetails } from "@/lib/search/engine";
 import type { QuestionWithDetails } from "@/types";
 
@@ -15,14 +18,64 @@ export async function GET(req: NextRequest) {
     const idsParam = sp.get("ids") || "";
     const marksParam = sp.get("marks");
     const marksFilter = marksParam ? Number(marksParam) : null;
+    const inline = sp.get("inline") === "1";
 
     const db = readDemoDb();
+
+    // Special Institutional PDF exports: Academic Calendar & Admissions Info
+    if (type === "calendar") {
+      const pdfBuf = generateInstitutionalDocumentPdfBuffer({
+        title: "Academic Calendar (Demo Placeholder)",
+        subtitle: "Kasturi College of Engineering — Editable Academic Schedule",
+        category: "Academic Calendar",
+        sections: db.academic_calendar_events.map((ev) => ({
+          heading: `${ev.title} (${ev.term_label})`,
+          lines: [
+            `Dates: ${ev.start_date} to ${ev.end_date} | Category: ${ev.category.toUpperCase()}`,
+            ev.description,
+          ],
+        })),
+      });
+      return new NextResponse(Buffer.from(pdfBuf), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="kasturi-college-academic-calendar.pdf"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    if (type === "admissions") {
+      const adm = db.website_settings.admissions_config;
+      const pdfBuf = generateInstitutionalDocumentPdfBuffer({
+        title: "Admissions Information Brochure (Editable Placeholder)",
+        subtitle: "Kasturi College of Engineering — Configurable Courses, Checklist & Enquiry Guide",
+        category: "Admissions Guide",
+        sections: [
+          { heading: "Admissions Overview", lines: [adm.overview] },
+          { heading: "Eligibility Criteria (Editable Placeholder)", lines: [adm.eligibility] },
+          { heading: "Admission Procedure", lines: adm.procedure_steps },
+          { heading: "Required Documents Checklist", lines: adm.required_documents },
+          { heading: "Fee Information (Placeholder)", lines: [adm.fee_information] },
+        ],
+      });
+      return new NextResponse(Buffer.from(pdfBuf), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="kasturi-college-admissions-guide.pdf"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
     let items: QuestionWithDetails[] = [];
-    let title = "ExamEase Examination Answer Workbook";
-    let subtitle = "Structured syllabus-oriented model answers";
-    let institutionName = "ExamEase Demonstration Hierarchy";
+    let title = "Kasturi College of Engineering Study Workbook";
+    let subtitle = "Structured syllabus-oriented study material (Demo)";
+    let institutionName = "Kasturi College of Engineering";
     let subjectName = "Multi-Subject Selection";
-    let semesterOrStandard = "All Semesters / Standards";
+    let semesterOrStandard = "All Semesters";
     let chapterName: string | undefined;
 
     if (type === "question" && id) {
@@ -30,12 +83,12 @@ export async function GET(req: NextRequest) {
       if (detail && detail.question.verification_status === "PUBLISHED") {
         items = [detail];
         title = detail.question.title;
-        subtitle = `${detail.question.marks}-Mark Structured Model Answer`;
-        institutionName =
-          detail.university?.name || detail.education_board?.name || institutionName;
+        subtitle = `${detail.question.marks}-Mark Structured Study Answer`;
+        institutionName = detail.department?.name
+          ? `Kasturi College of Engineering — ${detail.department.name}`
+          : institutionName;
         subjectName = `${detail.subject.title} (${detail.subject.code})`;
-        semesterOrStandard =
-          detail.semester?.name || detail.standard?.name || semesterOrStandard;
+        semesterOrStandard = detail.semester?.name || semesterOrStandard;
         chapterName = detail.chapter.title;
       }
     } else if (type === "chapter" && id) {
@@ -54,20 +107,15 @@ export async function GET(req: NextRequest) {
           .filter((d): d is QuestionWithDetails => d !== null);
 
         title = `${chapter.title} — Chapter Workbook`;
-        subtitle = marksFilter
-          ? `Filtered for ${marksFilter}-Mark Questions`
-          : chapter.overview;
+        subtitle = marksFilter ? `Filtered for ${marksFilter}-Mark Questions` : chapter.overview;
         chapterName = chapter.title;
         if (subject) {
           subjectName = `${subject.title} (${subject.code})`;
-          const uni = subject.university_id
-            ? db.universities.find((u) => u.id === subject.university_id)
-            : null;
-          const board = subject.education_board_id
-            ? db.education_boards.find((b) => b.id === subject.education_board_id)
+          const dept = subject.department_id
+            ? db.departments.find((d) => d.id === subject.department_id)
             : null;
           const sem = db.semesters.find((s) => s.id === subject.semester_id);
-          institutionName = uni?.name || board?.name || institutionName;
+          if (dept) institutionName = `Kasturi College of Engineering — ${dept.name}`;
           semesterOrStandard = sem?.name || semesterOrStandard;
         }
       }
@@ -84,19 +132,14 @@ export async function GET(req: NextRequest) {
           )
           .map((q) => hydrateQuestionDetails(db, q.id))
           .filter((d): d is QuestionWithDetails => d !== null);
-        title = `${subject.title} — Complete Subject Workbook`;
-        subtitle = marksFilter
-          ? `All ${marksFilter}-Mark Questions & Answers`
-          : subject.overview;
+        title = `${subject.title} — Subject Study Workbook`;
+        subtitle = marksFilter ? `All ${marksFilter}-Mark Questions & Answers` : subject.overview;
         subjectName = `${subject.title} (${subject.code})`;
-        const uni = subject.university_id
-          ? db.universities.find((u) => u.id === subject.university_id)
-          : null;
-        const board = subject.education_board_id
-          ? db.education_boards.find((b) => b.id === subject.education_board_id)
+        const dept = subject.department_id
+          ? db.departments.find((d) => d.id === subject.department_id)
           : null;
         const sem = db.semesters.find((s) => s.id === subject.semester_id);
-        institutionName = uni?.name || board?.name || institutionName;
+        if (dept) institutionName = `Kasturi College of Engineering — ${dept.name}`;
         semesterOrStandard = sem?.name || semesterOrStandard;
       }
     } else if (type === "collection" && id) {
@@ -124,8 +167,8 @@ export async function GET(req: NextRequest) {
         )
         .map((q) => hydrateQuestionDetails(db, q.id))
         .filter((d): d is QuestionWithDetails => d !== null);
-      title = `ExamEase ${marksFilter}-Mark Question Workbook`;
-      subtitle = `All published ${marksFilter}-mark examination model answers`;
+      title = `Kasturi College of Engineering — ${marksFilter}-Mark Question Bank`;
+      subtitle = `All published ${marksFilter}-mark study answers`;
     } else if (type === "custom" && idsParam) {
       const idList = idsParam.split(",").filter(Boolean).slice(0, 40);
       items = idList
@@ -134,8 +177,8 @@ export async function GET(req: NextRequest) {
           (d): d is QuestionWithDetails =>
             d !== null && d.question.verification_status === "PUBLISHED"
         );
-      title = "Custom Selected Questions Workbook";
-      subtitle = `${items.length} selected examination answers`;
+      title = "Kasturi College of Engineering — Selected Questions Workbook";
+      subtitle = `${items.length} selected study answers`;
     }
 
     if (items.length === 0) {
@@ -158,6 +201,15 @@ export async function GET(req: NextRequest) {
           action: "downloaded_pdf",
           created_at: new Date().toISOString(),
         });
+        state.downloads.unshift({
+          id: `dl-${Date.now()}`,
+          user_id: user.id,
+          question_id: first.question.id,
+          material_id: null,
+          title,
+          resource_kind: "workbook_pdf",
+          downloaded_at: new Date().toISOString(),
+        });
       });
     }
 
@@ -176,13 +228,13 @@ export async function GET(req: NextRequest) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "")
-        .slice(0, 60) || "examease-workbook";
+        .slice(0, 60) || "kasturi-college-workbook";
 
     return new NextResponse(Buffer.from(pdfBuffer), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${safeFilename}.pdf"`,
+        "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${safeFilename}.pdf"`,
         "Cache-Control": "no-store",
       },
     });

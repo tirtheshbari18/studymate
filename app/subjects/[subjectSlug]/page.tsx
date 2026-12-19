@@ -19,13 +19,11 @@ export default async function SubjectPage({
   const data = getSubjectBySlug(subjectSlug);
   if (!data) notFound();
 
-  const { subject, university, board, semester, course, branch, units, chapters, questions } = data;
+  const { subject, department, semester, course, branch, units, chapters, questions, materials } =
+    data;
 
   return (
-    <PortalShell
-      title={`${subject.title} (${subject.code})`}
-      subtitle={subject.overview}
-    >
+    <PortalShell title={`${subject.title} (${subject.code})`} subtitle={subject.overview}>
       <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
         <Link href="/" className="hover:text-blue-600">
           Home
@@ -40,13 +38,13 @@ export default async function SubjectPage({
 
       <DemoNoticeBanner compact />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1b2d] p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1b2f] p-5 shadow-sm">
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
-            <Badge variant="navy">{university?.name || board?.name}</Badge>
+            {department && <Badge variant="navy">{department.name}</Badge>}
             {course && <Badge variant="outline">{course.short_name}</Badge>}
             {branch && <Badge variant="outline">{branch.name}</Badge>}
-            {semester && <Badge variant="default">{semester.name}</Badge>}
+            {semester && <Badge variant="gold">{semester.name}</Badge>}
           </div>
           <div className="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-400">
             <span>
@@ -72,9 +70,30 @@ export default async function SubjectPage({
         </div>
       </div>
 
-      {/* Units & Chapters */}
+      {materials.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {materials.map((m) => (
+            <Card key={m.id}>
+              <CardContent className="p-4 flex items-center justify-between gap-3">
+                <div>
+                  <Badge variant="outline">{m.file_format}</Badge>
+                  <div className="text-sm font-bold text-[#0b1f3a] dark:text-white mt-1">
+                    {m.title}
+                  </div>
+                </div>
+                <Button asChild size="sm" variant="outline">
+                  <a href={m.file_url} download>
+                    Download
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
       <div className="space-y-5">
-        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+        <h2 className="text-xl font-extrabold text-[#0b1f3a] dark:text-white">
           Syllabus Units &amp; Chapters ({chapters.length})
         </h2>
 
@@ -87,7 +106,7 @@ export default async function SubjectPage({
             );
 
             return (
-              <Card key={chapter.id} className="hover:border-blue-400 transition-colors">
+              <Card key={chapter.id} className="hover:border-[#c89b3c] transition-colors">
                 <CardContent className="p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -96,7 +115,7 @@ export default async function SubjectPage({
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {marksBreakdown.map((m) => (
-                        <Badge key={m} variant="default">
+                        <Badge key={m} variant="gold">
                           {m} Marks
                         </Badge>
                       ))}
@@ -106,9 +125,9 @@ export default async function SubjectPage({
                   <div>
                     <Link
                       href={`/subjects/${subject.slug}/${chapter.slug}`}
-                      className="text-lg font-bold text-slate-900 dark:text-white hover:text-blue-600 flex items-center gap-2"
+                      className="text-lg font-bold text-[#0b1f3a] dark:text-white hover:text-blue-600 flex items-center gap-2"
                     >
-                      <BookOpen className="h-4 w-4 text-blue-600 shrink-0" />
+                      <BookOpen className="h-4 w-4 text-[#c89b3c] shrink-0" />
                       {chapter.title}
                     </Link>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -118,7 +137,7 @@ export default async function SubjectPage({
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-3">
                     <span className="text-xs font-medium text-slate-500">
-                      {chQuestions.length} structured answers • Topics:{" "}
+                      {chQuestions.length} structured sample answers • Topics:{" "}
                       {chapter.important_topics.slice(0, 3).join(", ")}
                     </span>
                     <div className="flex gap-2">

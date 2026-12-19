@@ -9,16 +9,17 @@ export async function GET() {
     await requireRole(["admin"]);
     const db = readDemoDb();
     return NextResponse.json({
-      universities: db.universities,
-      education_boards: db.education_boards,
-      education_levels: db.education_levels,
-      standards: db.standards,
+      departments: db.departments,
       courses: db.courses,
       branches: db.branches,
+      academic_years: db.academic_years,
       semesters: db.semesters,
       subjects: db.subjects,
+      units: db.units,
       chapters: db.chapters,
-      announcements: db.announcements,
+      topics: db.topics,
+      calendar_events: db.academic_calendar_events,
+      timetable_entries: db.timetable_entries,
     });
   } catch (err) {
     if (err instanceof AuthError) {
@@ -35,62 +36,126 @@ export async function POST(req: NextRequest) {
     const kind = String(body.kind || "");
     const now = new Date().toISOString();
 
-    if (kind === "university") {
+    if (kind === "department") {
       const name = String(body.name || "").trim();
       const shortName = String(body.short_name || "").trim();
-      if (name.length < 2 || shortName.length < 1) {
-        return NextResponse.json({ error: "University name and short name are required." }, { status: 400 });
+      if (name.length < 2 || shortName.length < 2) {
+        return NextResponse.json({ error: "Department name and short code required." }, { status: 400 });
       }
       const created = await mutateDemoDb((db) => {
         const item = {
-          id: `uni-${Date.now()}`,
+          id: `dept-${Date.now()}`,
           name,
-          short_name: shortName,
-          slug: slugify(name),
-          country: String(body.country || "India"),
-          state: String(body.state || ""),
-          description: String(body.description || "Added via Admin Console"),
+          short_name: shortName.toUpperCase(),
+          slug: `${slugify(name)}-${Date.now().toString().slice(-3)}`,
+          description: String(body.description || "Configurable engineering department."),
+          overview: String(body.overview || "Department profile configured in Administration Dashboard."),
+          vision: String(body.vision || "Editable Department Vision Placeholder"),
+          mission: String(body.mission || "Editable Department Mission Placeholder"),
+          image_url: String(body.image_url || "/images/dept-computer.svg"),
+          hod_placeholder: String(body.hod_placeholder || "HOD (Editable Placeholder)"),
+          programs: Array.isArray(body.programs) ? body.programs : ["B.E. / B.Tech (Demo)"],
+          laboratories: [],
+          facilities: [],
+          achievements: [],
           is_demo: Boolean(body.is_demo ?? true),
           is_active: true,
           created_at: now,
           updated_at: now,
         };
-        db.universities.push(item);
+        db.departments.push(item);
         return item;
       });
       await recordAuditLog({
         actorId: admin.id,
         actorEmail: admin.email,
         actorRole: admin.role,
-        action: "CREATE_UNIVERSITY",
-        entityType: "university",
+        action: "CREATE_DEPARTMENT",
+        entityType: "department",
         entityId: created.id,
         details: created.name,
       });
       return NextResponse.json({ item: created }, { status: 201 });
     }
 
-    if (kind === "board") {
+    if (kind === "course") {
       const name = String(body.name || "").trim();
       const shortName = String(body.short_name || "").trim();
-      if (name.length < 2 || shortName.length < 1) {
-        return NextResponse.json({ error: "Board name and short name required." }, { status: 400 });
+      if (name.length < 2) {
+        return NextResponse.json({ error: "Course name required." }, { status: 400 });
       }
       const created = await mutateDemoDb((db) => {
         const item = {
-          id: `board-${Date.now()}`,
+          id: `crs-${Date.now()}`,
+          department_id: String(body.department_id || "") || null,
           name,
-          short_name: shortName,
-          slug: slugify(name),
-          country: String(body.country || "India"),
-          state: String(body.state || ""),
-          description: String(body.description || "Added via Admin Console"),
+          short_name: shortName || name.slice(0, 8),
+          slug: `${slugify(name)}-${Date.now().toString().slice(-3)}`,
+          level: (body.level as "Undergraduate" | "Postgraduate" | "Diploma" | "Other") || "Undergraduate",
+          duration_years: Number(body.duration_years || 4),
+          intake_placeholder: String(body.intake_placeholder || "Editable Intake Placeholder"),
+          eligibility_summary: String(body.eligibility_summary || "Editable eligibility placeholder."),
+          description: String(body.description || "Added via Admin Dashboard"),
           is_demo: Boolean(body.is_demo ?? true),
           is_active: true,
           created_at: now,
           updated_at: now,
         };
-        db.education_boards.push(item);
+        db.courses.push(item);
+        return item;
+      });
+      await recordAuditLog({
+        actorId: admin.id,
+        actorEmail: admin.email,
+        actorRole: admin.role,
+        action: "CREATE_COURSE",
+        entityType: "course",
+        entityId: created.id,
+        details: created.name,
+      });
+      return NextResponse.json({ item: created }, { status: 201 });
+    }
+
+    if (kind === "branch") {
+      const name = String(body.name || "").trim();
+      const course_id = String(body.course_id || "crs-be");
+      if (name.length < 2) {
+        return NextResponse.json({ error: "Branch name required." }, { status: 400 });
+      }
+      const created = await mutateDemoDb((db) => {
+        const item = {
+          id: `br-${Date.now()}`,
+          course_id,
+          department_id: String(body.department_id || "") || null,
+          name,
+          short_name: String(body.short_name || name.slice(0, 4).toUpperCase()),
+          slug: `${slugify(name)}-${Date.now().toString().slice(-3)}`,
+          description: String(body.description || "Engineering branch created via Admin Dashboard."),
+          is_demo: Boolean(body.is_demo ?? true),
+        };
+        db.branches.push(item);
+        return item;
+      });
+      return NextResponse.json({ item: created }, { status: 201 });
+    }
+
+    if (kind === "semester") {
+      const name = String(body.name || "").trim();
+      const branch_id = String(body.branch_id || "br-fe");
+      if (name.length < 2) {
+        return NextResponse.json({ error: "Semester name required." }, { status: 400 });
+      }
+      const created = await mutateDemoDb((db) => {
+        const item = {
+          id: `sem-${Date.now()}`,
+          branch_id,
+          academic_year_id: String(body.academic_year_id || "") || null,
+          name,
+          semester_number: Number(body.semester_number || 1),
+          slug: `${slugify(name)}-${Date.now().toString().slice(-3)}`,
+          is_demo: Boolean(body.is_demo ?? true),
+        };
+        db.semesters.push(item);
         return item;
       });
       return NextResponse.json({ item: created }, { status: 201 });
@@ -110,18 +175,17 @@ export async function POST(req: NextRequest) {
         const item = {
           id: `sub-${Date.now()}`,
           semester_id: sem.id,
-          university_id: course.university_id ?? null,
-          education_board_id: course.education_board_id ?? null,
-          education_level_id: course.education_level_id,
+          department_id: String(body.department_id || branch.department_id || "dept-comp"),
           course_id: course.id,
           branch_id: branch.id,
-          code: code || "NEW101",
+          code: code || "KCE-NEW",
           title,
           slug: `${slugify(title)}-${Date.now().toString().slice(-3)}`,
-          overview: String(body.overview || "Structured exam preparation workbook."),
-          total_marks: Number(body.total_marks || 80),
-          marks_distribution: { "2": 10, "5": 30, "10": 40 },
-          accent_color: "#1d4ed8",
+          overview: String(body.overview || "Structured engineering subject module."),
+          credits: Number(body.credits || 4),
+          total_marks: Number(body.total_marks || 100),
+          marks_distribution: { "2": 10, "5": 30, "10": 60 },
+          accent_color: "#0f2942",
           is_demo: Boolean(body.is_demo ?? true),
           is_published: true,
           updated_at: now,
@@ -155,8 +219,8 @@ export async function POST(req: NextRequest) {
           chapter_number: Number(body.chapter_number || count + 1),
           title,
           slug: `${slugify(title)}-${Date.now().toString().slice(-3)}`,
-          overview: String(body.overview || "Chapter overview and important exam topics."),
-          learning_objectives: ["Understand core concepts and structured answer layout."],
+          overview: String(body.overview || "Chapter overview and important topics."),
+          learning_objectives: ["Understand core engineering concepts and structured answers."],
           important_topics: [title],
           revision_summary: String(body.revision_summary || ""),
           is_demo: Boolean(body.is_demo ?? true),
@@ -178,41 +242,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ item: created }, { status: 201 });
     }
 
-    if (kind === "announcement") {
+    if (kind === "calendar") {
       const title = String(body.title || "").trim();
-      const message = String(body.message || "").trim();
-      if (title.length < 2 || message.length < 5) {
-        return NextResponse.json({ error: "Title and message required." }, { status: 400 });
+      const start_date = String(body.start_date || "").trim();
+      if (title.length < 3 || !start_date) {
+        return NextResponse.json({ error: "Calendar event title and start date required." }, { status: 400 });
       }
       const created = await mutateDemoDb((db) => {
         const item = {
-          id: `ann-${Date.now()}`,
+          id: `cal-${Date.now()}`,
           title,
-          message,
-          audience: (body.audience as "all" | "students" | "teachers") || "all",
-          is_active: true,
-          created_by: admin.id,
-          created_at: now,
+          term_label: String(body.term_label || "Academic Term 2026–27"),
+          start_date,
+          end_date: String(body.end_date || start_date),
+          category: (body.category as "semester" | "examination" | "holiday" | "event") || "semester",
+          description: String(body.description || "Configured via Admin Dashboard."),
+          is_demo: Boolean(body.is_demo ?? true),
         };
-        db.announcements.unshift(item);
-        for (const p of db.profiles) {
-          if (
-            item.audience === "all" ||
-            (item.audience === "students" && p.role === "student") ||
-            (item.audience === "teachers" && p.role === "teacher")
-          ) {
-            db.notifications.unshift({
-              id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              user_id: p.id,
-              type: "announcement",
-              title,
-              message,
-              link_url: "/",
-              is_read: false,
-              created_at: now,
-            });
-          }
-        }
+        db.academic_calendar_events.push(item);
         return item;
       });
       return NextResponse.json({ item: created }, { status: 201 });
@@ -237,10 +284,16 @@ export async function DELETE(req: NextRequest) {
     }
 
     const ok = await mutateDemoDb((db) => {
-      if (kind === "university") {
-        const u = db.universities.find((x) => x.id === id);
-        if (!u) return false;
-        u.is_active = false;
+      if (kind === "department") {
+        const d = db.departments.find((x) => x.id === id);
+        if (!d) return false;
+        d.is_active = false;
+        return true;
+      }
+      if (kind === "course") {
+        const c = db.courses.find((x) => x.id === id);
+        if (!c) return false;
+        c.is_active = false;
         return true;
       }
       if (kind === "subject") {
@@ -255,8 +308,8 @@ export async function DELETE(req: NextRequest) {
         c.is_published = false;
         return true;
       }
-      if (kind === "announcement") {
-        db.announcements = db.announcements.filter((a) => a.id !== id);
+      if (kind === "calendar") {
+        db.academic_calendar_events = db.academic_calendar_events.filter((e) => e.id !== id);
         return true;
       }
       return false;

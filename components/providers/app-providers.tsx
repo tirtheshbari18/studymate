@@ -48,7 +48,7 @@ export function AppProviders({
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
-      const saved = window.localStorage.getItem("examease_lang");
+      const saved = window.localStorage.getItem("kce_lang");
       if (saved === "en" || saved === "hi" || saved === "mr") {
         setLanguageState(saved);
       }
@@ -60,7 +60,7 @@ export function AppProviders({
 
   const setLanguage = useCallback((lang: LanguageCode) => {
     setLanguageState(lang);
-    window.localStorage.setItem("examease_lang", lang);
+    window.localStorage.setItem("kce_lang", lang);
   }, []);
 
   const refreshUser = useCallback(async () => {

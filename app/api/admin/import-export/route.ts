@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": 'attachment; filename="examease-questions-export.csv"',
+          "Content-Disposition": 'attachment; filename="kasturi-college-questions-export.csv"',
         },
       });
     }
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
           estimated_length: marks <= 2 ? "45-65 words" : marks >= 8 ? "350-450 words" : "160-220 words",
           is_important: Boolean(raw.is_important),
           verification_status: "DRAFT",
-          is_teacher_verified: false,
+          is_faculty_reviewed: false,
           author_id: admin.id,
           author_name: admin.full_name,
           is_demo: true,
@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
           question_id: qId,
           template_type: marks <= 2 ? "2-mark" : marks >= 8 ? "10-mark" : "5-mark",
           introduction: String(raw.introduction || ""),
-          definition: String(raw.definition || "Imported answer pending teacher review."),
+          definition: String(raw.definition || "Imported answer pending faculty review."),
           sections: [],
           steps: [],
           code_blocks: [],

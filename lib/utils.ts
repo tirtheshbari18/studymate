@@ -26,7 +26,7 @@ export function formatDate(isoString?: string | null): string {
 }
 
 export function getAnswerTemplateForMarks(marks: number): {
-  templateType: "2-mark" | "5-mark" | "10-mark" | "custom";
+  templateType: "2-mark" | "4-mark" | "5-mark" | "8-mark" | "10-mark" | "custom";
   recommendedLength: string;
   guidance: string[];
 } {
@@ -37,11 +37,22 @@ export function getAnswerTemplateForMarks(marks: number): {
       guidance: [
         "Direct, accurate definition",
         "Two important bullet points",
-        "Concise explanation or formula",
+        "Concise formula or unit notation",
       ],
     };
   }
-  if (marks <= 5) {
+  if (marks === 4) {
+    return {
+      templateType: "4-mark",
+      recommendedLength: "120–170 words (~3/4 page)",
+      guidance: [
+        "Clear definition & statement",
+        "Four structured explanation points",
+        "Formula, neat sketch, or short comparison table",
+      ],
+    };
+  }
+  if (marks === 5) {
     return {
       templateType: "5-mark",
       recommendedLength: "150–250 words (~1 page)",
@@ -53,7 +64,19 @@ export function getAnswerTemplateForMarks(marks: number): {
       ],
     };
   }
-  if (marks >= 8) {
+  if (marks === 8) {
+    return {
+      templateType: "8-mark",
+      recommendedLength: "260–380 words (1.5–2 pages)",
+      guidance: [
+        "Formal definition & context",
+        "Structured subsections with headings",
+        "Step-by-step derivation or algorithm",
+        "Diagram or tabular comparison + conclusion",
+      ],
+    };
+  }
+  if (marks >= 10) {
     return {
       templateType: "10-mark",
       recommendedLength: "350–550 words (2–3 pages)",
@@ -88,7 +111,7 @@ export function escapeHtml(unsafe: string): string {
 
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
-  if (parts.length === 0 || !parts[0]) return "EE";
+  if (parts.length === 0 || !parts[0]) return "KC";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }

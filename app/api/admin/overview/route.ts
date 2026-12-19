@@ -9,7 +9,6 @@ export async function GET() {
     const db = readDemoDb();
     const stats = getPlatformStats();
 
-    // Aggregate analytics for Recharts
     const marksCounts = new Map<number, number>();
     const subjectCounts = new Map<string, number>();
 
@@ -30,9 +29,7 @@ export async function GET() {
       questions,
     }));
 
-    const zeroResultSearches = db.search_logs
-      .filter((s) => s.results_count === 0)
-      .slice(0, 10);
+    const zeroResultSearches = db.search_logs.filter((s) => s.results_count === 0).slice(0, 10);
 
     const topSearchTerms = Array.from(
       db.search_logs.reduce((acc, s) => {
@@ -44,7 +41,7 @@ export async function GET() {
       .slice(0, 8)
       .map(([query, count]) => ({ query, count }));
 
-    const downloadCount = db.study_history.filter((h) => h.action === "downloaded_pdf").length;
+    const downloadCount = db.downloads.length + db.study_history.filter((h) => h.action === "downloaded_pdf").length;
 
     return NextResponse.json({
       stats,
@@ -54,10 +51,13 @@ export async function GET() {
         zeroResultSearches,
         topSearchTerms,
         downloadCount,
-        totalReviews: db.verification_reviews.length,
+        totalReviews: db.content_approvals.length,
       },
-      announcements: db.announcements,
-      recentAuditLogs: db.audit_logs.slice(0, 30),
+      notices: db.notices,
+      enquiries: db.admissions_enquiries,
+      contactMessages: db.contact_messages,
+      feedback: db.feedback,
+      recentAuditLogs: db.audit_logs.slice(0, 40),
     });
   } catch (err) {
     if (err instanceof AuthError) {

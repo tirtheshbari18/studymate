@@ -3,16 +3,41 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Clock, FileText, Search, X } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  Building2,
+  Calendar,
+  Clock,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 import { useAppContext } from "@/components/providers/app-providers";
 
 interface SuggestionItem {
-  kind: "subject" | "question";
+  kind: string;
   label: string;
+  subtitle?: string;
+  badge?: string;
   href: string;
   marks?: number;
-  subject?: string;
 }
+
+const ICON_BY_KIND: Record<string, React.ElementType> = {
+  department: Building2,
+  course: GraduationCap,
+  subject: BookOpen,
+  chapter: FolderOpen,
+  question: FileText,
+  faculty: Users,
+  notice: Bell,
+  event: Calendar,
+  material: FolderOpen,
+};
 
 export function GlobalSearchBar({
   placeholder,
@@ -39,10 +64,10 @@ export function GlobalSearchBar({
     Promise.resolve().then(() => {
       if (!active) return;
       try {
-        const stored = window.localStorage.getItem("examease_recent_searches");
+        const stored = window.localStorage.getItem("kce_recent_searches");
         if (stored) setRecent(JSON.parse(stored));
       } catch {
-        // ignore localStorage failure
+        // ignore
       }
     });
     return () => {
@@ -63,9 +88,7 @@ export function GlobalSearchBar({
   useEffect(() => {
     if (!open) return;
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      return;
-    }
+    if (trimmed.length < 2) return;
 
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -92,7 +115,7 @@ export function GlobalSearchBar({
     );
     setRecent(updated);
     try {
-      window.localStorage.setItem("examease_recent_searches", JSON.stringify(updated));
+      window.localStorage.setItem("kce_recent_searches", JSON.stringify(updated));
     } catch {
       // ignore
     }
@@ -116,7 +139,7 @@ export function GlobalSearchBar({
         />
         <input
           type="search"
-          aria-label="Global examination search"
+          aria-label="Global college website search"
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
@@ -126,8 +149,8 @@ export function GlobalSearchBar({
             setOpen(true);
           }}
           placeholder={placeholder || strings.hero.searchPlaceholder}
-          className={`w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${
-            size === "lg" ? "h-13 pl-11 pr-28 text-base" : "h-10 pl-10 pr-20 text-sm"
+          className={`w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm focus:border-[#c89b3c] focus:outline-none focus:ring-2 focus:ring-[#c89b3c]/25 ${
+            size === "lg" ? "h-13 pl-11 pr-28 text-sm sm:text-base" : "h-10 pl-10 pr-20 text-sm"
           }`}
         />
         {query && (
@@ -144,7 +167,7 @@ export function GlobalSearchBar({
         )}
         <button
           type="submit"
-          className={`absolute right-1.5 rounded-lg bg-[#0f2942] dark:bg-blue-600 font-semibold text-white hover:bg-[#173b5e] dark:hover:bg-blue-500 transition-colors cursor-pointer ${
+          className={`absolute right-1.5 rounded-lg bg-[#0b1f3a] dark:bg-blue-600 font-semibold text-white hover:bg-[#16375b] dark:hover:bg-blue-500 transition-colors cursor-pointer ${
             size === "lg" ? "h-10 px-4 text-sm" : "h-7 px-3 text-xs"
           }`}
         >
@@ -153,9 +176,11 @@ export function GlobalSearchBar({
       </form>
 
       {open && (suggestions.length > 0 || recent.length > 0 || loading) && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f1b2d] shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1b2f] shadow-xl">
           {loading && (
-            <div className="px-4 py-3 text-xs text-slate-500">Searching workbooks...</div>
+            <div className="px-4 py-3 text-xs text-slate-500">
+              Searching departments, subjects, questions, faculty, notices &amp; events...
+            </div>
           )}
 
           {!loading && suggestions.length > 0 && (
@@ -163,37 +188,35 @@ export function GlobalSearchBar({
               <div className="px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Instant Matches
               </div>
-              {suggestions.map((item, idx) => (
-                <Link
-                  key={`${item.href}-${idx}`}
-                  href={item.href}
-                  onClick={() => {
-                    saveRecentSearch(query);
-                    setOpen(false);
-                  }}
-                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {item.kind === "subject" ? (
-                      <BookOpen className="h-4 w-4 shrink-0 text-blue-600" />
-                    ) : (
-                      <FileText className="h-4 w-4 shrink-0 text-slate-500" />
-                    )}
-                    <span className="truncate font-medium text-slate-800 dark:text-slate-100">
-                      {item.label}
+              {suggestions.map((item, idx) => {
+                const Icon = ICON_BY_KIND[item.kind] || FileText;
+                return (
+                  <Link
+                    key={`${item.href}-${idx}`}
+                    href={item.href}
+                    onClick={() => {
+                      saveRecentSearch(query);
+                      setOpen(false);
+                    }}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="h-4 w-4 shrink-0 text-[#0b1f3a] dark:text-[#e5be67]" />
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-slate-800 dark:text-slate-100">
+                          {item.label}
+                        </div>
+                        {item.subtitle && (
+                          <div className="truncate text-[11px] text-slate-500">{item.subtitle}</div>
+                        )}
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#0b1f3a] dark:text-[#e5be67] capitalize">
+                      {item.badge || item.kind}
                     </span>
-                  </div>
-                  {item.marks ? (
-                    <span className="shrink-0 rounded-full bg-blue-50 dark:bg-blue-950 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300">
-                      {item.marks}M
-                    </span>
-                  ) : (
-                    <span className="shrink-0 text-xs text-blue-600 dark:text-blue-400">
-                      Subject
-                    </span>
-                  )}
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
 
@@ -212,7 +235,7 @@ export function GlobalSearchBar({
                       setOpen(false);
                       router.push(`/search?q=${encodeURIComponent(term)}`);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs text-slate-700 dark:text-slate-200 hover:border-blue-400 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs text-slate-700 dark:text-slate-200 hover:border-[#c89b3c] cursor-pointer"
                   >
                     <Clock className="h-3 w-3 text-slate-400" />
                     {term}

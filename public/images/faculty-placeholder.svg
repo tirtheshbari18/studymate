@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <rect width="320" height="320" rx="24" fill="#0b1f3a"/>
+  <rect x="16" y="16" width="288" height="288" rx="18" fill="#132d4c" stroke="#c89b3c" stroke-opacity="0.45"/>
+  <circle cx="160" cy="118" r="46" fill="#1e40af" stroke="#e5be67" stroke-width="3"/>
+  <path d="M84 252 C84 205 118 182 160 182 C202 182 236 205 236 252" fill="#1e40af" stroke="#e5be67" stroke-width="3"/>
+  <text x="160" y="286" text-anchor="middle" fill="#e5be67" font-family="system-ui, sans-serif" font-weight="bold" font-size="12">EDITABLE PROFILE PLACEHOLDER</text>
+</svg>

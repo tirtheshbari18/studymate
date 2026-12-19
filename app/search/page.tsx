@@ -6,7 +6,7 @@ import { getAcademicHierarchy } from "@/lib/database/queries";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Search Workbooks",
+  title: "Global Search",
 };
 
 export default function SearchPage() {
@@ -19,7 +19,7 @@ export default function SearchPage() {
         </div>
       }
     >
-      <SearchClient subjects={hierarchy.subjects} />
+      <SearchClient departments={hierarchy.departments} />
     </Suspense>
   );
 }

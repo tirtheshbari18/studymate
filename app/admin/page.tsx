@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/server";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin Control Panel",
+  title: "Administration Dashboard",
 };
 
 export default async function AdminPage() {
@@ -21,7 +21,7 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-2xl px-4 py-14">
         <ErrorState
           title="403 — Administrator Access Denied"
-          description="This administration console is protected by server-side role verification. Student and teacher accounts cannot access admin operations."
+          description="This administration console is protected by server-side role verification. Student, faculty, and public visitor accounts cannot access administrative controls."
         />
       </div>
     );

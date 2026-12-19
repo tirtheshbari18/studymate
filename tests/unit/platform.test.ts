@@ -5,56 +5,124 @@ import {
   verifyPassword,
   verifySessionToken,
 } from "@/lib/auth/crypto";
-import { generateWorkbookPdfBuffer } from "@/lib/pdf/server-pdf";
-import { editDistance, hydrateQuestionDetails, searchDemoCatalog } from "@/lib/search/engine";
+import {
+  generateInstitutionalDocumentPdfBuffer,
+  generateWorkbookPdfBuffer,
+} from "@/lib/pdf/server-pdf";
+import {
+  editDistance,
+  hydrateQuestionDetails,
+  searchDemoCatalog,
+  searchGlobalCatalog,
+} from "@/lib/search/engine";
 import { escapeHtml, getAnswerTemplateForMarks, getInitials, slugify } from "@/lib/utils";
 import {
+  admissionEnquirySchema,
   contentReportSchema,
+  feedbackSchema,
   loginSchema,
   questionSubmissionSchema,
   registerSchema,
+  studyMaterialSchema,
 } from "@/lib/validation/schemas";
 import { createInitialDemoData } from "@/supabase/seed/demo-data";
 
-describe("ExamEase Utilities", () => {
+describe("Kasturi College of Engineering Utilities & Branding", () => {
   it("slugifies titles cleanly", () => {
     expect(slugify("Lami's Theorem & Equilibrium (10 Marks)")).toBe(
       "lamis-theorem-equilibrium-10-marks"
     );
   });
 
-  it("adapts answer templates accurately by marks", () => {
+  it("adapts structured answer templates for 2, 4, 5, 8, and 10 marks", () => {
     expect(getAnswerTemplateForMarks(2).templateType).toBe("2-mark");
+    expect(getAnswerTemplateForMarks(4).templateType).toBe("4-mark");
     expect(getAnswerTemplateForMarks(5).templateType).toBe("5-mark");
+    expect(getAnswerTemplateForMarks(8).templateType).toBe("8-mark");
     expect(getAnswerTemplateForMarks(10).templateType).toBe("10-mark");
-    expect(getAnswerTemplateForMarks(6).templateType).toBe("custom");
   });
 
-  it("escapes HTML and extracts initials", () => {
+  it("escapes HTML and extracts initials cleanly", () => {
     expect(escapeHtml(`<script>alert("x")</script>`)).toBe(
       "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"
     );
+    expect(getInitials("Kasturi College")).toBe("KC");
     expect(getInitials("Aarav Sharma")).toBe("AS");
-    expect(getInitials("ExamEase")).toBe("EX");
+  });
+
+  it("seeds strict Kasturi College of Engineering branding with editable placeholders", () => {
+    const db = createInitialDemoData(hashPassword);
+    expect(db.website_settings.college_name).toBe("Kasturi College of Engineering");
+    expect(db.website_settings.hero_heading).toContain("Kasturi College of Engineering");
+    expect(db.faculty.some((f) => f.display_name.includes("Placeholder"))).toBe(true);
+    expect(db.questions.some((q) => !q.is_faculty_reviewed)).toBe(true);
   });
 });
 
 describe("Validation Schemas & Security Guards", () => {
-  it("rejects invalid emails and short passwords", () => {
+  it("validates login credentials and rejects malformed emails", () => {
     expect(loginSchema.safeParse({ email: "bad", password: "123" }).success).toBe(false);
     expect(
-      loginSchema.safeParse({ email: "student@examease.demo", password: "Student@123" }).success
+      loginSchema.safeParse({
+        email: "student@kasturicollege.demo",
+        password: "Student@123",
+      }).success
     ).toBe(true);
   });
 
   it("prevents registering directly with role=admin", () => {
     const attempt = registerSchema.safeParse({
-      full_name: "Hacker",
+      full_name: "Unauthorized Escalation",
       email: "x@y.com",
       password: "Password123",
       role: "admin",
     });
     expect(attempt.success).toBe(false);
+  });
+
+  it("validates admissions enquiry fields strictly", () => {
+    expect(
+      admissionEnquirySchema.safeParse({
+        student_name: "A",
+        email: "invalid",
+        phone: "123",
+        course_interest: "",
+        message: "hi",
+      }).success
+    ).toBe(false);
+
+    expect(
+      admissionEnquirySchema.safeParse({
+        student_name: "Rohan Deshmukh",
+        email: "rohan@example.com",
+        phone: "+91 9876543210",
+        course_interest: "Computer Engineering (B.E. / B.Tech Demo)",
+        message: "Please share admission schedule and required document checklist.",
+      }).success
+    ).toBe(true);
+  });
+
+  it("validates feedback and study material metadata schemas", () => {
+    expect(
+      feedbackSchema.safeParse({
+        submitter_role: "student",
+        name: "Ananya Joshi",
+        email: "ananya@kasturicollege.demo",
+        category: "Academic",
+        rating: 5,
+        message: "Chapter-wise structured answers and KaTeX formulas are very clear.",
+      }).success
+    ).toBe(true);
+
+    expect(
+      studyMaterialSchema.safeParse({
+        subject_id: "sub-dbms",
+        title: "Normalization Reference Sheet",
+        material_type: "notes",
+        file_url: "/api/pdf?type=subject&id=sub-dbms",
+        file_format: "PDF",
+      }).success
+    ).toBe(true);
   });
 
   it("validates content report minimum length", () => {
@@ -113,7 +181,7 @@ describe("Authentication Crypto & Token Signing", () => {
   });
 });
 
-describe("Search Engine & Typo Tolerance", () => {
+describe("Question Bank & 9-Entity Global Search Engine", () => {
   const db = createInitialDemoData(hashPassword);
 
   it("finds relevant questions across subjects and keywords", () => {
@@ -129,6 +197,16 @@ describe("Search Engine & Typo Tolerance", () => {
     expect(res.hits.every((h) => h.item.question.verification_status === "PUBLISHED")).toBe(true);
   });
 
+  it("searches across departments, courses, faculty, notices, events, and materials", () => {
+    const deptSearch = searchGlobalCatalog(db, { query: "Computer Engineering", kind: "department" });
+    expect(deptSearch.total).toBeGreaterThan(0);
+    expect(deptSearch.items[0].kind).toBe("department");
+
+    const allSearch = searchGlobalCatalog(db, { query: "Engineering", kind: "all", pageSize: 50 });
+    expect(allSearch.countsByKind.department).toBeGreaterThan(0);
+    expect(allSearch.countsByKind.subject).toBeGreaterThan(0);
+  });
+
   it("handles small typos via edit distance", () => {
     expect(editDistance("normlization", "normalization")).toBe(1);
     const res = searchDemoCatalog(db, { query: "Normalisation" });
@@ -142,16 +220,16 @@ describe("Search Engine & Typo Tolerance", () => {
   });
 });
 
-describe("A4 PDF Workbook Generator", () => {
+describe("A4 PDF Workbook & Institutional Document Generator", () => {
   const db = createInitialDemoData(hashPassword);
 
-  it("generates a non-empty valid PDF binary buffer", () => {
+  it("generates a non-empty valid A4 PDF workbook with Kasturi College branding", () => {
     const detail = hydrateQuestionDetails(db, "q-mech-beam-10");
     expect(detail).not.toBeNull();
     const buf = generateWorkbookPdfBuffer({
       title: "Engineering Mechanics Test Workbook",
       subtitle: "10-Mark Answer Sample",
-      institutionName: "Mumbai University (Demo)",
+      institutionName: "Kasturi College of Engineering",
       subjectName: "Engineering Mechanics",
       semesterOrStandard: "Semester 1",
       items: [detail!],
@@ -162,6 +240,23 @@ describe("A4 PDF Workbook Generator", () => {
     const header = Buffer.from(bytes.slice(0, 5)).toString("ascii");
     expect(header).toBe("%PDF-");
   });
+
+  it("generates valid institutional PDF documents for calendars and admissions", () => {
+    const buf = generateInstitutionalDocumentPdfBuffer({
+      title: "Kasturi College of Engineering — Admissions Information (DEMO)",
+      subtitle: "Illustrative admissions schedule and checklist placeholder",
+      category: "Admissions",
+      sections: [
+        {
+          heading: "Important Notice",
+          lines: ["All schedule and fee fields are editable placeholders configured via Admin."],
+        },
+      ],
+    });
+    const bytes = new Uint8Array(buf);
+    expect(bytes.byteLength).toBeGreaterThan(1000);
+    expect(Buffer.from(bytes.slice(0, 5)).toString("ascii")).toBe("%PDF-");
+  });
 });
 
 describe("Vercel Read-Only Serverless Compatibility", () => {
@@ -171,7 +266,9 @@ describe("Vercel Read-Only Serverless Compatibility", () => {
     process.env.VERCEL = "1";
     try {
       const state = readDemoDb();
-      expect(state.subjects.length).toBeGreaterThan(5);
+      expect(state.website_settings.college_name).toBe("Kasturi College of Engineering");
+      expect(state.departments.length).toBeGreaterThanOrEqual(5);
+      expect(state.subjects.length).toBeGreaterThanOrEqual(6);
       expect(state.questions.length).toBeGreaterThan(15);
     } finally {
       if (prev === undefined) delete process.env.VERCEL;

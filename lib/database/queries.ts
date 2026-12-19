@@ -1,41 +1,54 @@
 import { readDemoDb, mutateDemoDb } from "@/lib/database/demo-store";
 import { getDataMode } from "@/lib/database/mode";
 import { createSupabaseServerClient } from "@/lib/database/supabase-client";
-import { hydrateQuestionDetails, searchDemoCatalog, type SearchFilters } from "@/lib/search/engine";
+import {
+  hydrateQuestionDetails,
+  searchDemoCatalog,
+  searchGlobalCatalog,
+  type GlobalEntityKind,
+  type SearchFilters,
+} from "@/lib/search/engine";
 import type {
-  Chapter,
   Diagram,
+  DifficultyLevel,
   PlatformStats,
   QuestionWithDetails,
-  Subject,
-  University,
-  EducationBoard,
   UserRole,
 } from "@/types";
+
+export function getWebsiteSettings() {
+  return readDemoDb().website_settings;
+}
 
 export function getPlatformStats(): PlatformStats {
   const db = readDemoDb();
   return {
-    total_universities: db.universities.filter((u) => u.is_active).length,
-    total_boards: db.education_boards.filter((b) => b.is_active).length,
+    total_departments: db.departments.filter((d) => d.is_active).length,
+    total_courses: db.courses.filter((c) => c.is_active).length,
+    total_branches: db.branches.length,
     total_subjects: db.subjects.filter((s) => s.is_published).length,
     total_chapters: db.chapters.filter((c) => c.is_published).length,
     total_questions: db.questions.filter((q) => !q.is_archived).length,
     published_questions: db.questions.filter(
       (q) => !q.is_archived && q.verification_status === "PUBLISHED"
     ).length,
-    verified_questions: db.questions.filter(
-      (q) => !q.is_archived && q.verification_status === "PUBLISHED" && q.is_teacher_verified
+    reviewed_questions: db.questions.filter(
+      (q) => !q.is_archived && q.verification_status === "PUBLISHED" && q.is_faculty_reviewed
     ).length,
     pending_approvals: db.questions.filter(
       (q) =>
         !q.is_archived &&
         ["SUBMITTED", "UNDER_REVIEW", "APPROVED"].includes(q.verification_status)
     ).length,
+    total_materials: db.study_materials.filter((m) => m.is_published).length,
+    total_notices: db.notices.filter((n) => n.is_active).length,
+    total_events: db.events.filter((e) => e.is_active).length,
     total_students: db.profiles.filter((p) => p.role === "student").length,
-    total_teachers: db.profiles.filter((p) => p.role === "teacher").length,
+    total_faculty: db.faculty.filter((f) => f.is_active).length,
+    total_enquiries: db.admissions_enquiries.length,
     open_reports: db.content_reports.filter((r) => r.status === "open" || r.status === "in_review")
       .length,
+    open_feedback: db.feedback.filter((f) => f.status === "new").length,
     total_diagrams: db.diagrams.length,
   };
 }
@@ -43,56 +56,50 @@ export function getPlatformStats(): PlatformStats {
 export function getAcademicHierarchy() {
   const db = readDemoDb();
   return {
-    universities: db.universities.filter((u) => u.is_active),
-    education_boards: db.education_boards.filter((b) => b.is_active),
-    education_levels: [...db.education_levels].sort((a, b) => a.sort_order - b.sort_order),
-    standards: [...db.standards].sort((a, b) => a.sort_order - b.sort_order),
+    departments: db.departments.filter((d) => d.is_active),
     courses: db.courses.filter((c) => c.is_active),
     branches: db.branches,
     academic_years: db.academic_years,
     semesters: db.semesters,
     subjects: db.subjects.filter((s) => s.is_published),
+    units: db.units,
     chapters: db.chapters.filter((c) => c.is_published),
+    topics: db.topics,
   };
 }
 
-export function getUniversityBySlug(slug: string): {
-  institution: University | EducationBoard;
-  kind: "university" | "board";
-  courses: ReturnType<typeof getAcademicHierarchy>["courses"];
-  branches: ReturnType<typeof getAcademicHierarchy>["branches"];
-  semesters: ReturnType<typeof getAcademicHierarchy>["semesters"];
-  subjects: Subject[];
-  chapters: Chapter[];
-} | null {
+export function getDepartmentBySlug(slug: string) {
   const db = readDemoDb();
-  const uni = db.universities.find((u) => u.slug === slug && u.is_active);
-  if (uni) {
-    const courses = db.courses.filter((c) => c.university_id === uni.id && c.is_active);
-    const courseIds = new Set(courses.map((c) => c.id));
-    const branches = db.branches.filter((b) => courseIds.has(b.course_id));
-    const branchIds = new Set(branches.map((b) => b.id));
-    const semesters = db.semesters.filter((s) => branchIds.has(s.branch_id));
-    const subjects = db.subjects.filter((s) => s.university_id === uni.id && s.is_published);
-    const subjIds = new Set(subjects.map((s) => s.id));
-    const chapters = db.chapters.filter((c) => subjIds.has(c.subject_id) && c.is_published);
-    return { institution: uni, kind: "university", courses, branches, semesters, subjects, chapters };
-  }
+  const department = db.departments.find((d) => d.slug === slug && d.is_active);
+  if (!department) return null;
 
-  const board = db.education_boards.find((b) => b.slug === slug && b.is_active);
-  if (board) {
-    const courses = db.courses.filter((c) => c.education_board_id === board.id && c.is_active);
-    const courseIds = new Set(courses.map((c) => c.id));
-    const branches = db.branches.filter((b) => courseIds.has(b.course_id));
-    const branchIds = new Set(branches.map((b) => b.id));
-    const semesters = db.semesters.filter((s) => branchIds.has(s.branch_id));
-    const subjects = db.subjects.filter((s) => s.education_board_id === board.id && s.is_published);
-    const subjIds = new Set(subjects.map((s) => s.id));
-    const chapters = db.chapters.filter((c) => subjIds.has(c.subject_id) && c.is_published);
-    return { institution: board, kind: "board", courses, branches, semesters, subjects, chapters };
-  }
+  const branches = db.branches.filter((b) => b.department_id === department.id);
+  const subjects = db.subjects.filter((s) => s.department_id === department.id && s.is_published);
+  const subjIds = new Set(subjects.map((s) => s.id));
+  const chapters = db.chapters.filter((c) => subjIds.has(c.subject_id) && c.is_published);
+  const faculty = db.faculty.filter(
+    (f) => f.department_id === department.id && f.is_active && f.public_display_authorized
+  );
+  const notices = db.notices.filter(
+    (n) => n.is_active && (n.department_id === department.id || n.category === "general")
+  );
+  const materials = db.study_materials.filter(
+    (m) => m.is_published && (m.department_id === department.id || (m.subject_id && subjIds.has(m.subject_id)))
+  );
+  const projects = db.student_projects.filter((p) => p.department_id === department.id);
+  const events = db.events.filter((e) => e.is_active && e.department_id === department.id);
 
-  return null;
+  return {
+    department,
+    branches,
+    subjects,
+    chapters,
+    faculty,
+    notices,
+    materials,
+    projects,
+    events,
+  };
 }
 
 export function getSubjectBySlug(slug: string) {
@@ -100,24 +107,38 @@ export function getSubjectBySlug(slug: string) {
   const subject = db.subjects.find((s) => s.slug === slug && s.is_published);
   if (!subject) return null;
 
-  const university = subject.university_id
-    ? db.universities.find((u) => u.id === subject.university_id) ?? null
-    : null;
-  const board = subject.education_board_id
-    ? db.education_boards.find((b) => b.id === subject.education_board_id) ?? null
+  const department = subject.department_id
+    ? db.departments.find((d) => d.id === subject.department_id) ?? null
     : null;
   const semester = db.semesters.find((s) => s.id === subject.semester_id) ?? null;
   const course = db.courses.find((c) => c.id === subject.course_id) ?? null;
   const branch = db.branches.find((b) => b.id === subject.branch_id) ?? null;
-  const units = db.units.filter((u) => u.subject_id === subject.id).sort((a, b) => a.unit_number - b.unit_number);
+  const units = db.units
+    .filter((u) => u.subject_id === subject.id)
+    .sort((a, b) => a.unit_number - b.unit_number);
   const chapters = db.chapters
     .filter((c) => c.subject_id === subject.id && c.is_published)
     .sort((a, b) => a.chapter_number - b.chapter_number);
   const questions = db.questions.filter(
     (q) => q.subject_id === subject.id && !q.is_archived && q.verification_status === "PUBLISHED"
   );
+  const materials = db.study_materials.filter(
+    (m) => m.subject_id === subject.id && m.is_published
+  );
+  const diagrams = db.diagrams.filter((d) => d.subject_id === subject.id);
 
-  return { subject, university, board, semester, course, branch, units, chapters, questions };
+  return {
+    subject,
+    department,
+    semester,
+    course,
+    branch,
+    units,
+    chapters,
+    questions,
+    materials,
+    diagrams,
+  };
 }
 
 export function getChapterBySlugs(subjectSlug: string, chapterSlug: string) {
@@ -136,15 +157,19 @@ export function getChapterBySlugs(subjectSlug: string, chapterSlug: string) {
     .filter((d): d is QuestionWithDetails => d !== null);
 
   const diagrams = db.diagrams.filter((d) => d.chapter_id === chapter.id);
-  const resources = db.resources.filter((r) => r.chapter_id === chapter.id);
+  const materials = db.study_materials.filter(
+    (m) => m.is_published && (m.chapter_id === chapter.id || m.subject_id === subjectData.subject.id)
+  );
+  const topics = db.topics.filter((t) => t.chapter_id === chapter.id);
   const relatedChapters = subjectData.chapters.filter((c) => c.id !== chapter.id);
 
   return {
     ...subjectData,
     chapter,
+    topics,
     questions,
     diagrams,
-    resources,
+    materials,
     relatedChapters,
   };
 }
@@ -198,14 +223,14 @@ export function getQuestionBySlugs(
     .map((q) => hydrateQuestionDetails(db, q.id))
     .filter((d): d is QuestionWithDetails => d !== null);
 
-  const reviews = db.verification_reviews.filter((r) => r.question_id === question.id);
+  const approvals = db.content_approvals.filter((r) => r.question_id === question.id);
 
   return {
     details,
     prevQuestion,
     nextQuestion,
     relatedQuestions,
-    reviews,
+    approvals,
   };
 }
 
@@ -218,16 +243,30 @@ export async function searchCatalog(filters: SearchFilters) {
           search_query: filters.query,
           filter_marks: filters.marks ?? null,
           filter_difficulty: filters.difficulty || null,
-          filter_verified: filters.verifiedOnly ?? null,
+          filter_reviewed: filters.reviewedOnly ?? null,
           result_limit: filters.pageSize ?? 12,
         });
       }
     } catch {
-      // Fallback to seeded catalog structure if RPC not provisioned yet
+      // Fallback gracefully if RPC not provisioned
     }
   }
   const db = readDemoDb();
   return searchDemoCatalog(db, filters);
+}
+
+export function searchPlatformAll(opts: {
+  query?: string;
+  kind?: GlobalEntityKind;
+  departmentId?: string;
+  marks?: number | null;
+  difficulty?: DifficultyLevel | "";
+  sort?: "relevance" | "newest" | "marks_asc" | "marks_desc";
+  page?: number;
+  pageSize?: number;
+}) {
+  const db = readDemoDb();
+  return searchGlobalCatalog(db, opts);
 }
 
 export function getAllFormulas(subjectId?: string) {

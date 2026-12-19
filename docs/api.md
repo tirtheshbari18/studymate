@@ -1,41 +1,63 @@
-# ExamEase REST API Reference
+# Kasturi College of Engineering — REST API Reference
 
-All endpoints run under `/api/*`, validate request bodies with Zod, and return JSON (except `/api/pdf` which streams `application/pdf` and `/api/admin/import-export?format=csv` which streams `text/csv`).
+All API handlers validate inputs with Zod (`lib/validation/schemas.ts`) and enforce role-based access control via `lib/auth/server.ts`.
 
-## Authentication & Profile
-- `POST /api/auth/register` — Register a `student` or `teacher` account (rate-limited).
-- `POST /api/auth/login` — Sign in and set HTTP-only signed session cookie.
-- `POST /api/auth/logout` — Clear session cookie.
-- `GET /api/auth/me` — Fetch active authenticated profile (`{ user }`).
-- `PATCH /api/auth/me` — Update current user's name, academic profile, bio, and preferred language.
-- `POST /api/auth/reset-password` — Issue password reset token.
-- `PUT /api/auth/reset-password` — Confirm password reset using token + new password.
+## Health, Settings & Public Institutional Endpoints
 
-## Catalog, Search & PDF Export
-- `GET /api/health` — Returns `{ ok, mode: "demo" | "supabase", stats }`.
-- `GET /api/catalog` — Returns full published academic hierarchy and stats.
-- `GET /api/search?q=...&marks=...&subjectId=...&verifiedOnly=1&suggest=1` — Typo-tolerant global search & autocomplete.
-- `GET /api/pdf?type=question|chapter|subject|marks|collection|custom&id=...&marks=...` — Generates downloadable A4 PDF workbook.
+| Endpoint | Methods | Auth | Purpose |
+|---|---|---|---|
+| `/api/health` | `GET` | Public | Returns application health, data mode (`demo` / `supabase`), and aggregate `PlatformStats` |
+| `/api/site-settings` | `GET`, `PATCH` | Public (`GET`), Admin (`PATCH`) | Read or update editable `website_settings`, stats, About sections, and calendar metadata |
+| `/api/catalog` | `GET` | Public | Returns full public catalog tree (departments, courses, branches, semesters, subjects, chapters) |
+| `/api/departments` | `GET`, `POST`, `PATCH` | Public (`GET`), Admin (`POST`/`PATCH`) | List, create, or update departments (overview, vision, labs, facilities) |
+| `/api/faculty` | `GET`, `POST`, `DELETE` | Public (`GET`), Admin (`POST`/`DELETE`) | Filterable faculty directory and admin management |
+| `/api/admissions` | `GET`, `POST`, `PATCH` | Admin (`GET`/`PATCH`), Public (`POST`) | Public admissions enquiry submission (`POST`) and Admin enquiry pipeline management (`GET`/`PATCH`) |
+| `/api/notices` | `GET`, `POST`, `DELETE` | Public (`GET`), Faculty/Admin (`POST`), Admin (`DELETE`) | List active notices or publish/manage campus & department circulars |
+| `/api/events` | `GET`, `POST`, `DELETE` | Public (`GET`), Faculty/Admin (`POST`), Admin (`DELETE`) | List or publish campus events, workshops, and seminars |
+| `/api/materials` | `GET`, `POST`, `DELETE` | Public (`GET`), Faculty/Admin (`POST`/`DELETE`) | Study material & assignment metadata (PDF/notes/syllabus/circulars) with subject permission checks |
+| `/api/contact` | `POST` | Public | Rate-limited contact form submission logged to `contact_messages` |
+| `/api/feedback` | `GET`, `POST`, `PATCH` | Public/Auth (`POST`), Faculty/Admin (`GET`), Admin (`PATCH`) | Submit or review student, faculty, and visitor feedback |
+| `/api/search` | `GET` | Public | 9-entity global search (`?q=&type=&departmentId=&subjectId=&marks=&difficulty=&sort=&reviewedOnly=`) or question-bank search (`?scope=questions`) |
+| `/api/pdf` | `GET` | Public | Server-generated A4 PDF download (`?type=question&questionId=...`, `?type=calendar`, `?type=admissions`, optional `&inline=1`) |
+| `/api/reports` | `POST` | Public / Auth | Submit content correction reports on questions/answers |
 
-## Student Tools (Authenticated)
-- `GET, POST /api/student/bookmarks` — List, toggle bookmark, or toggle revision flag.
-- `GET, POST, PUT, DELETE /api/student/collections` — Manage personal question collections.
-- `GET, POST, PATCH, DELETE /api/student/notes` — CRUD personal study notes.
-- `GET, POST /api/student/progress` — Track chapter completion and study history.
-- `GET, POST, PATCH, DELETE /api/student/planner` — Manage revision planner targets.
-- `GET, PATCH /api/notifications` — List notifications and mark as read.
-- `POST /api/reports` — Report factual errors, typos, or diagram issues on any question.
-- `POST /api/contact` — Submit contact/educator feedback message.
+## Authentication & Account Management
 
-## Teacher Portal (`role in ["teacher", "admin"]`)
-- `GET, POST, PATCH /api/teacher/submissions` — View review queue, create `DRAFT` or `SUBMITTED` answers, edit drafts.
-- `POST /api/teacher/review` — Authorized reviewers record `UNDER_REVIEW`, `APPROVED`, `REJECTED` (admins can also record `PUBLISHED`).
-- `POST /api/uploads` — Validated multipart diagram upload (PNG, JPEG, WEBP, sanitized SVG; max 2 MB).
+| Endpoint | Methods | Auth | Purpose |
+|---|---|---|---|
+| `/api/auth/login` | `POST` | Public (Rate-limited) | Authenticate user and set `HttpOnly` signed session cookie (`kce_session`) |
+| `/api/auth/register` | `POST` | Public (Rate-limited) | Register a student account (or faculty/admin when enabled by policy) |
+| `/api/auth/logout` | `POST` | Authenticated | Clear session cookie |
+| `/api/auth/me` | `GET`, `PATCH`, `DELETE` | Authenticated | Fetch profile (`?export=1` downloads personal data JSON), update profile/academic meta, or deactivate non-admin account |
+| `/api/auth/reset-password` | `POST`, `PUT` | Public (Rate-limited) | Demo password reset request & token completion flow |
+| `/api/notifications` | `GET`, `PATCH` | Authenticated | Read notifications or mark notifications as read |
+| `/api/downloads` | `GET`, `POST` | Authenticated | Retrieve or log document/PDF download history |
 
-## Admin Control Panel (`role === "admin"`)
-- `GET /api/admin/overview` — KPIs, Recharts analytics series, top/zero-result searches, and recent audit logs.
-- `GET, POST, DELETE /api/admin/hierarchy` — Manage universities, boards, subjects, chapters, and announcements.
-- `GET, POST, PATCH, DELETE /api/admin/questions` — Full question lifecycle (create, duplicate check, publish, unpublish, archive, restore, delete).
-- `GET, POST /api/admin/import-export` — Bulk export (`?format=csv|json`) and bulk JSON import with duplicate detection.
-- `GET, PATCH /api/admin/users` — List accounts, activate/deactivate users, grant/revoke teacher approval authority.
-- `GET, PATCH /api/admin/reports` — Triage and resolve student content reports.
+## Student Portal Endpoints (`/api/student/*`)
+
+| Endpoint | Methods | Auth | Purpose |
+|---|---|---|---|
+| `/api/student/bookmarks` | `GET`, `POST` | Authenticated | List or toggle saved bookmarks & revision flags |
+| `/api/student/collections` | `GET`, `POST`, `PUT`, `DELETE` | Authenticated | Manage personalized question collections |
+| `/api/student/notes` | `GET`, `POST`, `PATCH`, `DELETE` | Authenticated | Create, edit, and delete personal study notes |
+| `/api/student/planner` | `GET`, `POST`, `PATCH`, `DELETE` | Authenticated | Manage study revision targets and schedules |
+| `/api/student/progress` | `GET`, `POST` | Authenticated | Track studied questions and view study history |
+
+## Faculty Portal Endpoints (`/api/teacher/*` & Uploads)
+
+| Endpoint | Methods | Auth | Purpose |
+|---|---|---|---|
+| `/api/teacher/submissions` | `GET`, `POST`, `PATCH` | `faculty` or `admin` | View assigned subject queue, submit or edit questions/answers/diagrams |
+| `/api/teacher/review` | `POST` | `faculty` or `admin` | Move question through `UNDER_REVIEW -> APPROVED` or `REJECTED` with `faculty_review_notes` |
+| `/api/uploads` | `POST` | `faculty` or `admin` | Validated upload for PNG/JPEG/WEBP/SVG diagrams (<= 2 MB) and `%PDF-` documents (<= 5 MB) |
+
+## Administration Endpoints (`/api/admin/*`)
+
+| Endpoint | Methods | Auth | Purpose |
+|---|---|---|---|
+| `/api/admin/overview` | `GET` | `admin` | Comprehensive dashboard metrics, enquiries, feedback, contact messages, content approvals, and audit logs |
+| `/api/admin/hierarchy` | `GET`, `POST`, `DELETE` | `admin` | Configure courses, branches, academic years, semesters, subjects, units, chapters, and topics |
+| `/api/admin/questions` | `GET`, `POST`, `PATCH`, `DELETE` | `admin` | Moderate, publish/archive, create, or delete questions and mark review status |
+| `/api/admin/users` | `GET`, `PATCH` | `admin` | Inspect users and update roles, faculty approval flags, or account status |
+| `/api/admin/reports` | `GET`, `PATCH` | `admin` | Review and resolve student content correction reports |
+| `/api/admin/import-export` | `GET`, `POST` | `admin` | Export or bulk import structured academic catalog & question bank JSON |

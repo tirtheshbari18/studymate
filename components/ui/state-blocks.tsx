@@ -17,7 +17,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-10 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0b1f3a] dark:text-[#e5be67]">
         <BookOpen className="h-6 w-6" />
       </div>
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{title}</h3>
@@ -62,18 +62,24 @@ export function ErrorState({
   );
 }
 
-export function DemoNoticeBanner({ compact = false }: { compact?: boolean }) {
+export function DemoNoticeBanner({
+  compact = false,
+  message,
+}: {
+  compact?: boolean;
+  message?: string;
+}) {
   return (
     <div
-      className={`flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/90 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 ${
+      className={`flex items-start gap-2.5 rounded-xl border border-[#c89b3c]/40 bg-amber-50/90 dark:bg-amber-950/30 text-amber-950 dark:text-amber-200 ${
         compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-xs sm:text-sm"
       }`}
     >
-      <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#b48327] dark:text-[#e5be67]" />
       <p>
-        <strong className="font-semibold">Demonstration Content:</strong> Sample universities,
-        boards, and model answers are provided to showcase ExamEase&apos;s answer presentation and
-        workflows. Always verify against your official syllabus.
+        <strong className="font-semibold">Demonstration &amp; Editable Placeholder Notice:</strong>{" "}
+        {message ||
+          "Sample departments, courses, faculty placeholders, schedules, and study materials are shown for Kasturi College of Engineering portal demonstration and are not official institutional commitments until updated by an authorized administrator."}
       </p>
     </div>
   );

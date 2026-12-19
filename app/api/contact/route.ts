@@ -20,22 +20,36 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const now = new Date().toISOString();
+    const msgId = `msg-${Date.now()}`;
+
     await mutateDemoDb((db) => {
+      db.contact_messages.unshift({
+        id: msgId,
+        name: parsed.data.name,
+        email: parsed.data.email,
+        subject: parsed.data.subject,
+        message: parsed.data.message,
+        status: "new",
+        created_at: now,
+      });
       db.audit_logs.unshift({
         id: `aud-${Date.now()}`,
-        actor_id: "guest",
+        actor_id: "public",
         actor_email: parsed.data.email,
         actor_role: "student",
         action: "CONTACT_INQUIRY",
-        entity_type: "contact",
-        entity_id: `msg-${Date.now()}`,
-        details: `${parsed.data.name}: ${parsed.data.subject} — ${parsed.data.message.slice(0, 140)}`,
-        created_at: new Date().toISOString(),
+        entity_type: "contact_message",
+        entity_id: msgId,
+        details: `${parsed.data.name}: ${parsed.data.subject}`,
+        created_at: now,
       });
     });
 
     return NextResponse.json(
-      { message: "Your message has been received by the ExamEase team." },
+      {
+        message: "Your message has been received by Kasturi College of Engineering administration.",
+      },
       { status: 201 }
     );
   } catch {

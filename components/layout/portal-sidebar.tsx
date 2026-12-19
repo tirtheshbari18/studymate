@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   BookOpen,
+  Building2,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -30,18 +32,20 @@ export function PortalShell({
   const [collapsed, setCollapsed] = useState(false);
 
   const links = [
-    { href: "/browse", label: "Browse Workbooks", icon: Compass },
+    { href: "/academics", label: "Academics", icon: Building2 },
+    { href: "/resources", label: "Study Resources", icon: Compass },
     { href: "/subjects", label: "Subjects", icon: BookOpen },
     { href: "/search", label: "Global Search", icon: Search },
     { href: "/tools", label: "Study Tools", icon: FlaskConical },
-    { href: "/dashboard", label: "Student Dashboard", icon: LayoutDashboard },
+    { href: "/notices", label: "Notices", icon: Bell },
+    { href: "/dashboard", label: "Student Portal", icon: LayoutDashboard },
   ];
 
-  if (user && (user.role === "teacher" || user.role === "admin")) {
-    links.push({ href: "/teacher", label: "Teacher Portal", icon: UserCheck });
+  if (user && (user.role === "faculty" || user.role === "admin")) {
+    links.push({ href: "/faculty-portal", label: "Faculty Portal", icon: UserCheck });
   }
   if (user && user.role === "admin") {
-    links.push({ href: "/admin", label: "Admin Console", icon: ShieldCheck });
+    links.push({ href: "/admin", label: "Admin Dashboard", icon: ShieldCheck });
   }
 
   return (
@@ -52,11 +56,11 @@ export function PortalShell({
           collapsed ? "w-16" : "w-60"
         }`}
       >
-        <div className="sticky top-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1b2d] p-2.5 shadow-sm">
+        <div className="sticky top-28 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1b2f] p-2.5 shadow-sm">
           <div className="mb-2 flex items-center justify-between px-2 py-1">
             {!collapsed && (
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Workspace
+                College Portal
               </span>
             )}
             <button
@@ -72,7 +76,7 @@ export function PortalShell({
               )}
             </button>
           </div>
-          <nav aria-label="Workspace Navigation" className="space-y-1">
+          <nav aria-label="Portal Navigation" className="space-y-1">
             {links.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -84,7 +88,7 @@ export function PortalShell({
                   title={collapsed ? item.label : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#0f2942] text-white dark:bg-blue-600"
+                      ? "bg-[#0b1f3a] text-white dark:bg-blue-600"
                       : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -102,7 +106,7 @@ export function PortalShell({
         {(title || subtitle) && (
           <div className="space-y-1">
             {title && (
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+              <h1 className="font-serif-display text-2xl font-bold tracking-tight text-[#0b1f3a] dark:text-white sm:text-3xl">
                 {title}
               </h1>
             )}

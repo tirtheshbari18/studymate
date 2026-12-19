@@ -17,20 +17,14 @@ import type {
   Branch,
   Chapter,
   Course,
-  EducationBoard,
-  EducationLevel,
+  Department,
   QuestionWithDetails,
   Semester,
-  Standard,
   Subject,
-  University,
 } from "@/types";
 
 interface HierarchyData {
-  universities: University[];
-  education_boards: EducationBoard[];
-  education_levels: EducationLevel[];
-  standards: Standard[];
+  departments: Department[];
   courses: Course[];
   branches: Branch[];
   semesters: Semester[];
@@ -41,11 +35,7 @@ interface HierarchyData {
 export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
   const sp = useSearchParams();
   const [query, setQuery] = useState(sp.get("q") || "");
-  const [country, setCountry] = useState("India");
-  const [universityId, setUniversityId] = useState(sp.get("universityId") || "");
-  const [boardId, setBoardId] = useState(sp.get("boardId") || "");
-  const [levelId, setLevelId] = useState(sp.get("levelId") || "");
-  const [standardId, setStandardId] = useState(sp.get("standardId") || "");
+  const [departmentId, setDepartmentId] = useState(sp.get("departmentId") || "");
   const [courseId, setCourseId] = useState(sp.get("courseId") || "");
   const [branchId, setBranchId] = useState(sp.get("branchId") || "");
   const [semesterId, setSemesterId] = useState(sp.get("semesterId") || "");
@@ -53,7 +43,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
   const [chapterId, setChapterId] = useState(sp.get("chapterId") || "");
   const [marks, setMarks] = useState<string>(sp.get("marks") || "");
   const [difficulty, setDifficulty] = useState("");
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [reviewedOnly, setReviewedOnly] = useState(false);
   const [sort, setSort] = useState("relevance");
   const [page, setPage] = useState(1);
 
@@ -62,20 +52,14 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  const filteredCourses = useMemo(
-    () =>
-      hierarchy.courses.filter(
-        (c) =>
-          (!universityId || c.university_id === universityId) &&
-          (!boardId || c.education_board_id === boardId) &&
-          (!levelId || c.education_level_id === levelId)
-      ),
-    [hierarchy.courses, universityId, boardId, levelId]
-  );
-
   const filteredBranches = useMemo(
-    () => hierarchy.branches.filter((b) => !courseId || b.course_id === courseId),
-    [hierarchy.branches, courseId]
+    () =>
+      hierarchy.branches.filter(
+        (b) =>
+          (!courseId || b.course_id === courseId) &&
+          (!departmentId || b.department_id === departmentId)
+      ),
+    [hierarchy.branches, courseId, departmentId]
   );
 
   const filteredSemesters = useMemo(
@@ -87,24 +71,12 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
     () =>
       hierarchy.subjects.filter(
         (s) =>
-          (!universityId || s.university_id === universityId) &&
-          (!boardId || s.education_board_id === boardId) &&
-          (!levelId || s.education_level_id === levelId) &&
-          (!standardId || s.standard_id === standardId) &&
+          (!departmentId || s.department_id === departmentId) &&
           (!courseId || s.course_id === courseId) &&
           (!branchId || s.branch_id === branchId) &&
           (!semesterId || s.semester_id === semesterId)
       ),
-    [
-      hierarchy.subjects,
-      universityId,
-      boardId,
-      levelId,
-      standardId,
-      courseId,
-      branchId,
-      semesterId,
-    ]
+    [hierarchy.subjects, departmentId, courseId, branchId, semesterId]
   );
 
   const filteredChapters = useMemo(
@@ -118,11 +90,9 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
       setLoading(true);
       try {
         const params = new URLSearchParams();
+        params.set("scope", "questions");
         if (query.trim()) params.set("q", query.trim());
-        if (universityId) params.set("universityId", universityId);
-        if (boardId) params.set("boardId", boardId);
-        if (levelId) params.set("levelId", levelId);
-        if (standardId) params.set("standardId", standardId);
+        if (departmentId) params.set("departmentId", departmentId);
         if (courseId) params.set("courseId", courseId);
         if (branchId) params.set("branchId", branchId);
         if (semesterId) params.set("semesterId", semesterId);
@@ -130,7 +100,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
         if (chapterId) params.set("chapterId", chapterId);
         if (marks) params.set("marks", marks);
         if (difficulty) params.set("difficulty", difficulty);
-        if (verifiedOnly) params.set("verifiedOnly", "1");
+        if (reviewedOnly) params.set("reviewedOnly", "1");
         params.set("sort", sort);
         params.set("page", String(page));
         params.set("pageSize", "8");
@@ -154,10 +124,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
     return () => controller.abort();
   }, [
     query,
-    universityId,
-    boardId,
-    levelId,
-    standardId,
+    departmentId,
     courseId,
     branchId,
     semesterId,
@@ -165,18 +132,14 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
     chapterId,
     marks,
     difficulty,
-    verifiedOnly,
+    reviewedOnly,
     sort,
     page,
   ]);
 
   const resetFilters = () => {
     setQuery("");
-    setCountry("India");
-    setUniversityId("");
-    setBoardId("");
-    setLevelId("");
-    setStandardId("");
+    setDepartmentId("");
     setCourseId("");
     setBranchId("");
     setSemesterId("");
@@ -184,7 +147,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
     setChapterId("");
     setMarks("");
     setDifficulty("");
-    setVerifiedOnly(false);
+    setReviewedOnly(false);
     setSort("relevance");
     setPage(1);
   };
@@ -192,36 +155,39 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
   const handleDownloadFilteredPdf = async () => {
     if (results.length === 0) return;
     await downloadVisualWorkbookPdf({
-      title: "ExamEase Filtered Workbook",
-      subtitle: `${results.length} filtered examination model answers`,
+      title: "Kasturi College of Engineering — Filtered Question Bank",
+      subtitle: `${results.length} filtered structured study answers`,
       items: results,
-      filename: "examease-filtered-workbook",
+      filename: "kasturi-college-filtered-workbook",
     });
     toast.success("Downloaded filtered A4 PDF workbook.");
   };
 
   return (
     <PortalShell
-      title="Browse Examination Workbooks"
-      subtitle="Filter hierarchically from University/Board and Degree/Standard down to Chapter and Question Marks."
+      title="Question Bank & Curriculum Explorer"
+      subtitle="Navigate Course → Branch → Semester → Subject → Chapter → Topic → Question → Answer."
     >
       <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex items-center gap-1.5">
         <Link href="/" className="hover:text-blue-600">
           Home
         </Link>
         <span>/</span>
-        <span className="font-semibold text-slate-800 dark:text-slate-200">Browse Workbooks</span>
+        <Link href="/resources" className="hover:text-blue-600">
+          Study Resources
+        </Link>
+        <span>/</span>
+        <span className="font-semibold text-slate-800 dark:text-slate-200">Question Bank</span>
       </nav>
 
       <DemoNoticeBanner compact />
 
-      {/* Hierarchical Selection Panel */}
       <Card>
         <CardContent className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Filter className="h-4 w-4 text-blue-600" />
-              Hierarchical Syllabus Filters
+            <h2 className="text-sm font-bold text-[#0b1f3a] dark:text-white flex items-center gap-2">
+              <Filter className="h-4 w-4 text-[#c89b3c]" />
+              Hierarchical Question Bank Filters
             </h2>
             <Button size="sm" variant="ghost" onClick={resetFilters}>
               <RotateCcw className="h-3.5 w-3.5" /> Reset Filters
@@ -242,84 +208,22 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
               />
             </div>
 
-            <Select value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country">
-              <option value="India">Country: India (Demo)</option>
-            </Select>
-
             <Select
-              aria-label="Education Level"
-              value={levelId}
+              aria-label="Department"
+              value={departmentId}
               onChange={(e) => {
-                setLevelId(e.target.value);
-                setStandardId("");
-                setCourseId("");
+                setDepartmentId(e.target.value);
+                setBranchId("");
                 setSubjectId("");
                 setPage(1);
               }}
             >
-              <option value="">All Education Levels</option>
-              {hierarchy.education_levels.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
+              <option value="">All Departments</option>
+              {hierarchy.departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
                 </option>
               ))}
-            </Select>
-
-            <Select
-              aria-label="University"
-              value={universityId}
-              onChange={(e) => {
-                setUniversityId(e.target.value);
-                if (e.target.value) setBoardId("");
-                setCourseId("");
-                setSubjectId("");
-                setPage(1);
-              }}
-            >
-              <option value="">All Universities</option>
-              {hierarchy.universities.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </Select>
-
-            <Select
-              aria-label="Education Board"
-              value={boardId}
-              onChange={(e) => {
-                setBoardId(e.target.value);
-                if (e.target.value) setUniversityId("");
-                setCourseId("");
-                setSubjectId("");
-                setPage(1);
-              }}
-            >
-              <option value="">All Education Boards</option>
-              {hierarchy.education_boards.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-
-            <Select
-              aria-label="Standard or Degree Year"
-              value={standardId}
-              onChange={(e) => {
-                setStandardId(e.target.value);
-                setSubjectId("");
-                setPage(1);
-              }}
-            >
-              <option value="">All Standards / Years</option>
-              {hierarchy.standards
-                .filter((st) => !levelId || st.education_level_id === levelId)
-                .map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.name}
-                  </option>
-                ))}
             </Select>
 
             <Select
@@ -333,8 +237,8 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
                 setPage(1);
               }}
             >
-              <option value="">All Courses / Degrees</option>
-              {filteredCourses.map((c) => (
+              <option value="">All Courses</option>
+              {hierarchy.courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -351,7 +255,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
                 setPage(1);
               }}
             >
-              <option value="">All Branches / Streams</option>
+              <option value="">All Branches</option>
               {filteredBranches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -368,7 +272,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
                 setPage(1);
               }}
             >
-              <option value="">All Semesters / Terms</option>
+              <option value="">All Semesters</option>
               {filteredSemesters.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -410,11 +314,10 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
             </Select>
           </div>
 
-          {/* Marks, Difficulty, Verified, Sort */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-xs font-semibold text-slate-500 mr-1">Marks:</span>
-              {["", "1", "2", "3", "4", "5", "6", "8", "10"].map((m) => (
+              {["", "2", "4", "5", "8", "10"].map((m) => (
                 <button
                   key={m || "all"}
                   type="button"
@@ -424,7 +327,7 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
                   }}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     marks === m
-                      ? "bg-[#0f2942] text-white dark:bg-blue-600"
+                      ? "bg-[#0b1f3a] text-[#e5be67] dark:bg-blue-600 dark:text-white"
                       : "border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -458,46 +361,37 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
                 <option value="relevance">Sort: Relevance</option>
                 <option value="marks_asc">Marks: Low to High</option>
                 <option value="marks_desc">Marks: High to Low</option>
-                <option value="important">Exam Priority</option>
+                <option value="important">Important First</option>
                 <option value="newest">Recently Updated</option>
               </Select>
 
               <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={verifiedOnly}
+                  checked={reviewedOnly}
                   onChange={(e) => {
-                    setVerifiedOnly(e.target.checked);
+                    setReviewedOnly(e.target.checked);
                     setPage(1);
                   }}
                   className="rounded border-slate-300"
                 />
-                Teacher Reviewed Only
+                Faculty Reviewed Only
               </label>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Result Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Showing <strong className="text-slate-900 dark:text-white">{results.length}</strong> of{" "}
-          <strong className="text-slate-900 dark:text-white">{total}</strong> published answers
+          <strong className="text-slate-900 dark:text-white">{total}</strong> sample questions
         </p>
 
         {results.length > 0 && (
           <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              asChild
-            >
-              <Link
-                href={`/print?ids=${encodeURIComponent(
-                  results.map((r) => r.question.id).join(",")
-                )}`}
-              >
+            <Button size="sm" variant="outline" asChild>
+              <Link href={`/print?ids=${encodeURIComponent(results.map((r) => r.question.id).join(","))}`}>
                 <Printer className="h-3.5 w-3.5" /> Print Set
               </Link>
             </Button>
@@ -508,7 +402,6 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
         )}
       </div>
 
-      {/* Results List */}
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2">
           {[1, 2, 3, 4].map((i) => (
@@ -517,8 +410,8 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
         </div>
       ) : results.length === 0 ? (
         <EmptyState
-          title="No matching workbooks found"
-          description="Try clearing a filter or broadening your marks selection. Only real populated categories are returned."
+          title="No matching questions found"
+          description="Try clearing a filter or broadening your marks selection."
           actionLabel="Reset All Filters"
           onAction={resetFilters}
         />
@@ -530,7 +423,6 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
         </div>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-2">
           <Button

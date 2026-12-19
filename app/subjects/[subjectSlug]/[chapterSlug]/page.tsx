@@ -19,7 +19,7 @@ export default async function ChapterPage({
   return (
     <PortalShell
       title={data.chapter.title}
-      subtitle={`${data.subject.title} (${data.subject.code}) • ${data.questions.length} structured model answers`}
+      subtitle={`${data.subject.title} (${data.subject.code}) • ${data.questions.length} structured sample answers`}
     >
       <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
         <Link href="/" className="hover:text-blue-600">
@@ -46,7 +46,7 @@ export default async function ChapterPage({
         chapter={data.chapter}
         questions={data.questions}
         diagrams={data.diagrams}
-        resources={data.resources}
+        materials={data.materials}
         relatedChapters={data.relatedChapters}
       />
     </PortalShell>

@@ -1,4 +1,4 @@
-export type UserRole = "student" | "teacher" | "admin";
+export type UserRole = "student" | "faculty" | "admin";
 
 export type VerificationWorkflowStatus =
   | "DRAFT"
@@ -12,11 +12,18 @@ export type DifficultyLevel = "easy" | "medium" | "hard";
 
 export type LanguageCode = "en" | "hi" | "mr";
 
-export type MarksCategory = 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | number;
+export type MarksCategory = 2 | 4 | 5 | 8 | 10 | number;
 
 export interface RoleRecord {
   id: string;
   name: UserRole;
+  description: string;
+}
+
+export interface PermissionRecord {
+  id: string;
+  code: string;
+  role: UserRole;
   description: string;
 }
 
@@ -26,12 +33,12 @@ export interface UserProfile {
   full_name: string;
   role: UserRole;
   email_verified: boolean;
-  education_level_id?: string | null;
-  university_id?: string | null;
-  education_board_id?: string | null;
+  department_id?: string | null;
   course_id?: string | null;
   branch_id?: string | null;
   semester_id?: string | null;
+  roll_number?: string | null;
+  phone?: string | null;
   preferred_language: LanguageCode;
   avatar_initials?: string;
   bio?: string;
@@ -40,70 +47,48 @@ export interface UserProfile {
   updated_at: string;
 }
 
-export interface University {
+export interface Department {
   id: string;
   name: string;
   short_name: string;
   slug: string;
-  country: string;
-  state: string;
   description: string;
-  website_url?: string;
+  overview: string;
+  vision: string;
+  mission: string;
+  image_url: string;
+  hod_placeholder: string;
+  programs: string[];
+  laboratories: { name: string; description: string; capacity?: string }[];
+  facilities: string[];
+  achievements: string[];
   is_demo: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
-}
-
-export interface EducationBoard {
-  id: string;
-  name: string;
-  short_name: string;
-  slug: string;
-  country: string;
-  state: string;
-  description: string;
-  is_demo: boolean;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface EducationLevel {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  sort_order: number;
-  is_demo: boolean;
-}
-
-export interface Standard {
-  id: string;
-  education_level_id: string;
-  name: string;
-  slug: string;
-  sort_order: number;
-  is_demo: boolean;
 }
 
 export interface Course {
   id: string;
-  university_id?: string | null;
-  education_board_id?: string | null;
-  education_level_id: string;
+  department_id?: string | null;
   name: string;
   short_name: string;
   slug: string;
+  level: "Undergraduate" | "Postgraduate" | "Diploma" | "Other";
   duration_years: number;
+  intake_placeholder: string;
+  eligibility_summary: string;
   description: string;
   is_demo: boolean;
   is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Branch {
   id: string;
   course_id: string;
+  department_id?: string | null;
   name: string;
   short_name: string;
   slug: string;
@@ -132,18 +117,17 @@ export interface Semester {
 export interface Subject {
   id: string;
   semester_id: string;
-  university_id?: string | null;
-  education_board_id?: string | null;
-  education_level_id: string;
-  standard_id?: string | null;
+  department_id?: string | null;
   course_id: string;
   branch_id: string;
   code: string;
   title: string;
   slug: string;
   overview: string;
+  credits?: number;
   total_marks: number;
   marks_distribution: Record<string, number>;
+  syllabus_summary?: string;
   accent_color: string;
   is_demo: boolean;
   is_published: boolean;
@@ -236,10 +220,10 @@ export interface Question {
   objective_options?: string[];
   correct_option_index?: number;
   verification_status: VerificationWorkflowStatus;
-  is_teacher_verified: boolean;
-  verified_by_id?: string | null;
-  verified_by_name?: string | null;
-  verified_at?: string | null;
+  is_faculty_reviewed: boolean;
+  reviewed_by_id?: string | null;
+  reviewed_by_name?: string | null;
+  reviewed_at?: string | null;
   author_id?: string | null;
   author_name?: string | null;
   is_demo: boolean;
@@ -252,7 +236,7 @@ export interface Question {
 export interface Answer {
   id: string;
   question_id: string;
-  template_type: "2-mark" | "5-mark" | "10-mark" | "custom";
+  template_type: "2-mark" | "4-mark" | "5-mark" | "8-mark" | "10-mark" | "custom";
   introduction: string;
   definition: string;
   sections: AnswerSection[];
@@ -271,13 +255,6 @@ export interface Answer {
   updated_at: string;
 }
 
-export interface AnswerKeyword {
-  id: string;
-  answer_id: string;
-  keyword: string;
-  importance: "core" | "supporting";
-}
-
 export interface Diagram {
   id: string;
   subject_id: string;
@@ -294,15 +271,201 @@ export interface Diagram {
   created_at: string;
 }
 
-export interface StudyResource {
+export type StudyMaterialType =
+  | "notes"
+  | "syllabus_pdf"
+  | "academic_calendar"
+  | "question_paper"
+  | "circular"
+  | "admission_document"
+  | "formula_sheet"
+  | "reference";
+
+export interface StudyMaterial {
+  id: string;
+  subject_id?: string | null;
+  department_id?: string | null;
+  chapter_id?: string | null;
+  semester_id?: string | null;
+  title: string;
+  material_type: StudyMaterialType;
+  file_url: string;
+  file_format: string;
+  file_size_label: string;
+  description: string;
+  uploaded_by?: string | null;
+  uploaded_by_name?: string | null;
+  is_demo: boolean;
+  is_published: boolean;
+  created_at: string;
+}
+
+export interface Assignment {
   id: string;
   subject_id: string;
-  chapter_id?: string | null;
+  department_id?: string | null;
+  faculty_id: string;
+  faculty_name: string;
   title: string;
-  resource_type: "notes" | "formula_sheet" | "reference" | "diagram_pack";
-  url: string;
   description: string;
+  due_date: string;
+  max_marks: number;
+  attachment_url?: string | null;
   is_demo: boolean;
+  is_published: boolean;
+  created_at: string;
+}
+
+export interface FacultyRecord {
+  id: string;
+  user_id?: string | null;
+  display_name: string;
+  designation: string;
+  department_id: string;
+  department_name: string;
+  qualification: string;
+  experience: string;
+  email: string;
+  photo_url: string;
+  areas_of_expertise: string[];
+  subject_ids: string[];
+  can_approve: boolean;
+  can_publish_notices: boolean;
+  public_display_authorized: boolean;
+  is_demo: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudentRecord {
+  id: string;
+  user_id: string;
+  enrollment_number: string;
+  course_id?: string | null;
+  branch_id?: string | null;
+  semester_id?: string | null;
+  admission_year: string;
+  is_demo: boolean;
+  created_at: string;
+}
+
+export type NoticeCategory =
+  | "general"
+  | "admissions"
+  | "examinations"
+  | "academics"
+  | "events"
+  | "department";
+
+export interface Notice {
+  id: string;
+  title: string;
+  content: string;
+  category: NoticeCategory;
+  department_id?: string | null;
+  audience: "all" | "students" | "faculty" | "public";
+  is_important: boolean;
+  attachment_url?: string | null;
+  expires_at?: string | null;
+  is_active: boolean;
+  author_id?: string | null;
+  author_name?: string | null;
+  is_demo: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type EventCategory =
+  | "technical_fest"
+  | "workshop"
+  | "seminar"
+  | "sports"
+  | "cultural"
+  | "campus";
+
+export interface CollegeEvent {
+  id: string;
+  title: string;
+  slug: string;
+  category: EventCategory;
+  department_id?: string | null;
+  description: string;
+  event_date: string;
+  time_label: string;
+  location: string;
+  image_url: string;
+  registration_info: string;
+  registration_enabled: boolean;
+  registered_emails: string[];
+  is_demo: boolean;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  media_type: "photo" | "video";
+  category: string;
+  department_id?: string | null;
+  event_id?: string | null;
+  url: string;
+  thumbnail_url?: string;
+  caption: string;
+  is_demo: boolean;
+  created_at: string;
+}
+
+export interface StudentProject {
+  id: string;
+  title: string;
+  department_id: string;
+  team_placeholder: string;
+  academic_year: string;
+  summary: string;
+  image_url: string;
+  tags: string[];
+  is_demo: boolean;
+  created_at: string;
+}
+
+export interface AdmissionEnquiry {
+  id: string;
+  student_name: string;
+  email: string;
+  phone: string;
+  course_interest: string;
+  message: string;
+  status: "new" | "contacted" | "in_progress" | "closed";
+  admin_notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: "new" | "reviewed" | "resolved";
+  created_at: string;
+}
+
+export interface FeedbackItem {
+  id: string;
+  user_id?: string | null;
+  submitter_role: "student" | "faculty" | "visitor";
+  name: string;
+  email: string;
+  department_id?: string | null;
+  subject_id?: string | null;
+  category: string;
+  rating: number;
+  message: string;
+  status: "new" | "reviewed" | "resolved";
+  response_note?: string;
   created_at: string;
 }
 
@@ -350,6 +513,16 @@ export interface StudyHistory {
   created_at: string;
 }
 
+export interface DownloadLog {
+  id: string;
+  user_id: string;
+  material_id?: string | null;
+  question_id?: string | null;
+  title: string;
+  resource_kind: string;
+  downloaded_at: string;
+}
+
 export interface PersonalNote {
   id: string;
   user_id: string;
@@ -373,37 +546,15 @@ export interface RevisionTarget {
   created_at: string;
 }
 
-export interface TeacherProfile {
-  id: string;
-  user_id: string;
-  designation: string;
-  department: string;
-  institution_name: string;
-  subject_ids: string[];
-  can_approve: boolean;
-  public_display_authorized: boolean;
-  created_at: string;
-}
-
-export interface TeacherSubmission {
-  id: string;
-  teacher_id: string;
-  question_id: string;
-  status: VerificationWorkflowStatus;
-  notes: string;
-  submitted_at: string;
-  updated_at: string;
-}
-
-export interface VerificationReview {
+export interface ContentApproval {
   id: string;
   question_id: string;
-  submission_id?: string | null;
-  reviewer_id: string;
-  reviewer_name: string;
-  decision: "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "PUBLISHED";
+  submitted_by_id: string;
+  reviewer_id?: string | null;
+  reviewer_name?: string | null;
+  decision: VerificationWorkflowStatus;
   comments: string;
-  reviewed_at: string;
+  created_at: string;
 }
 
 export interface ContentReport {
@@ -419,16 +570,6 @@ export interface ContentReport {
   updated_at: string;
 }
 
-export interface Announcement {
-  id: string;
-  title: string;
-  message: string;
-  audience: "all" | "students" | "teachers";
-  is_active: boolean;
-  created_by: string;
-  created_at: string;
-}
-
 export interface NotificationItem {
   id: string;
   user_id: string;
@@ -436,8 +577,9 @@ export interface NotificationItem {
     | "chapter_published"
     | "answer_updated"
     | "review_completed"
-    | "announcement"
+    | "notice"
     | "material_added"
+    | "assignment"
     | "account";
   title: string;
   message: string;
@@ -465,6 +607,88 @@ export interface SearchLog {
   created_at: string;
 }
 
+export interface AcademicCalendarEvent {
+  id: string;
+  title: string;
+  term_label: string;
+  start_date: string;
+  end_date: string;
+  category: "semester" | "examination" | "holiday" | "event";
+  description: string;
+  is_demo: boolean;
+}
+
+export interface TimetableEntry {
+  id: string;
+  semester_id: string;
+  branch_id: string;
+  day: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
+  time_slot: string;
+  subject_code: string;
+  subject_title: string;
+  room_placeholder: string;
+  faculty_placeholder: string;
+  is_demo: boolean;
+}
+
+export interface FacilityItem {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  capacity_placeholder: string;
+  image_url: string;
+  highlights: string[];
+  is_demo: boolean;
+}
+
+export interface WebsiteSettings {
+  college_name: string;
+  short_code: string;
+  tagline: string;
+  logo_url: string;
+  affiliation_status: string;
+  accreditation_status: string;
+  hero_heading: string;
+  hero_subheading: string;
+  hero_image_url: string;
+  about_intro: string;
+  about_history: string;
+  vision: string;
+  mission: string;
+  principal_name: string;
+  principal_designation: string;
+  principal_message: string;
+  principal_image_url: string;
+  management_overview: string;
+  infrastructure_overview: string;
+  achievements_overview: string;
+  policies: { title: string; summary: string }[];
+  contact_address: string;
+  contact_phone: string;
+  contact_email: string;
+  admissions_email: string;
+  office_hours: string;
+  map_placeholder_note: string;
+  social_links: { label: string; url: string }[];
+  footer_disclaimer: string;
+  stats_placeholders: { label: string; value: string; is_placeholder: boolean }[];
+  admissions_config: {
+    overview: string;
+    eligibility: string;
+    procedure_steps: string[];
+    required_documents: string[];
+    important_dates: { event: string; date_placeholder: string; status: string }[];
+    fee_information: string;
+    faqs: { question: string; answer: string }[];
+  };
+  academic_regulations_summary: string;
+  exam_guidelines_summary: string;
+  results_portal_note: string;
+  facilities: FacilityItem[];
+  updated_at: string;
+}
+
 export interface QuestionWithDetails {
   question: Question;
   answer: Answer;
@@ -472,27 +696,30 @@ export interface QuestionWithDetails {
   chapter: Chapter;
   unit?: Unit | null;
   topic?: Topic | null;
-  university?: University | null;
-  education_board?: EducationBoard | null;
+  department?: Department | null;
   course?: Course | null;
   branch?: Branch | null;
   semester?: Semester | null;
-  education_level?: EducationLevel | null;
-  standard?: Standard | null;
   diagrams: Diagram[];
 }
 
 export interface PlatformStats {
-  total_universities: number;
-  total_boards: number;
+  total_departments: number;
+  total_courses: number;
+  total_branches: number;
   total_subjects: number;
   total_chapters: number;
   total_questions: number;
   published_questions: number;
-  verified_questions: number;
+  reviewed_questions: number;
   pending_approvals: number;
+  total_materials: number;
+  total_notices: number;
+  total_events: number;
   total_students: number;
-  total_teachers: number;
+  total_faculty: number;
+  total_enquiries: number;
   open_reports: number;
+  open_feedback: number;
   total_diagrams: number;
 }

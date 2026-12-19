@@ -5,28 +5,33 @@ export interface UIStrings {
   tagline: string;
   nav: {
     home: string;
-    browse: string;
-    subjects: string;
-    tools: string;
-    howItWorks: string;
     about: string;
+    academics: string;
+    departments: string;
+    admissions: string;
+    facilities: string;
+    campusLife: string;
+    studentCorner: string;
+    resources: string;
+    notices: string;
     contact: string;
     login: string;
     register: string;
     dashboard: string;
-    teacherPortal: string;
+    facultyPortal: string;
     adminPanel: string;
   };
   hero: {
     heading: string;
     description: string;
     searchPlaceholder: string;
-    browseCta: string;
-    exploreCta: string;
+    academicsCta: string;
+    admissionsCta: string;
   };
   workbook: {
     marksLabel: string;
-    verifiedBadge: string;
+    reviewedBadge: string;
+    sampleBadge: string;
     pendingBadge: string;
     demoNotice: string;
     keywords: string;
@@ -48,36 +53,41 @@ export interface UIStrings {
 
 export const translations: Record<LanguageCode, UIStrings> = {
   en: {
-    appName: "ExamEase",
-    tagline: "Study Smarter. Write Better. Score Better.",
+    appName: "Kasturi College of Engineering",
+    tagline: "Engineering Education, Structured Learning & Campus Innovation",
     nav: {
       home: "Home",
-      browse: "Browse Workbooks",
-      subjects: "Subjects",
-      tools: "Study Tools",
-      howItWorks: "How It Works",
-      about: "About Us",
+      about: "About",
+      academics: "Academics",
+      departments: "Departments",
+      admissions: "Admissions",
+      facilities: "Facilities",
+      campusLife: "Campus Life",
+      studentCorner: "Student Corner",
+      resources: "Study Resources",
+      notices: "Notices",
       contact: "Contact",
       login: "Login",
       register: "Register",
-      dashboard: "Student Dashboard",
-      teacherPortal: "Teacher Portal",
-      adminPanel: "Admin Panel",
+      dashboard: "Student Portal",
+      facultyPortal: "Faculty Portal",
+      adminPanel: "Admin Dashboard",
     },
     hero: {
-      heading: "Your Smartest Way to Prepare for Exams.",
+      heading: "Welcome to Kasturi College of Engineering",
       description:
-        "Find syllabus-based, marks-wise answers and learn exactly how to write them in your examinations.",
-      searchPlaceholder: "Search questions, subjects, chapters, formulas, or keywords...",
-      browseCta: "Browse Workbooks",
-      exploreCta: "Explore Subjects",
+        "Explore engineering programs, department laboratories, structured study resources, student and faculty portals, and campus updates in one unified academic platform.",
+      searchPlaceholder: "Search departments, courses, subjects, questions, faculty, notices, or resources...",
+      academicsCta: "Explore Academics",
+      admissionsCta: "Admissions Information",
     },
     workbook: {
       marksLabel: "Marks",
-      verifiedBadge: "Teacher Reviewed (Demo Sample)",
+      reviewedBadge: "Faculty Reviewed (Demo Workflow)",
+      sampleBadge: "Demo Sample Answer (Not Official)",
       pendingBadge: "Pending Review",
       demoNotice:
-        "Demonstration Content: This material illustrates ExamEase answer structuring. Always cross-check against your official syllabus.",
+        "Demonstration Resource Notice: Sample answers and study materials are illustrative examples and are not official university/college examination documents.",
       keywords: "Important Keywords to Highlight",
       examTip: "Exam-Writing Tip",
       formulas: "Key Formulas & Symbols",
@@ -99,42 +109,47 @@ export const translations: Record<LanguageCode, UIStrings> = {
     },
   },
   hi: {
-    appName: "ExamEase",
-    tagline: "स्मार्ट अध्ययन करें। बेहतर लिखें। अधिक अंक पाएं।",
+    appName: "Kasturi College of Engineering",
+    tagline: "इंजीनियरिंग शिक्षा, संरचित अध्ययन और परिसर नवाचार",
     nav: {
       home: "होम",
-      browse: "वर्कबुक ब्राउज़ करें",
-      subjects: "विषय",
-      tools: "अध्ययन उपकरण",
-      howItWorks: "यह कैसे काम करता है",
-      about: "हमारे बारे में",
+      about: "परिचय",
+      academics: "शैक्षणिक",
+      departments: "विभाग",
+      admissions: "प्रवेश",
+      facilities: "सुविधाएं",
+      campusLife: "कैंपस जीवन",
+      studentCorner: "छात्र कॉर्नर",
+      resources: "अध्ययन संसाधन",
+      notices: "सूचनाएं",
       contact: "संपर्क",
       login: "लॉगिन",
       register: "पंजीकरण",
-      dashboard: "छात्र डैशबोर्ड",
-      teacherPortal: "शिक्षक पोर्टल",
-      adminPanel: "एडमिन पैनल",
+      dashboard: "छात्र पोर्टल",
+      facultyPortal: "संकाय पोर्टल",
+      adminPanel: "प्रशासन डैशबोर्ड",
     },
     hero: {
-      heading: "परीक्षा की तैयारी का आपका सबसे स्मार्ट तरीका।",
+      heading: "Welcome to Kasturi College of Engineering",
       description:
-        "पाठ्यक्रम आधारित, अंक-वार उत्तर खोजें और जानें कि परीक्षा में उन्हें सही तरीके से कैसे लिखा जाए।",
-      searchPlaceholder: "प्रश्न, विषय, अध्याय, सूत्र या मुख्य शब्द खोजें...",
-      browseCta: "वर्कबुक देखें",
-      exploreCta: "विषय देखें",
+        "इंजीनियरिंग पाठ्यक्रम, विभाग प्रयोगशालाएं, संरचित अध्ययन सामग्री, छात्र और संकाय पोर्टल, तथा परिसर सूचनाएं एक ही स्थान पर देखें।",
+      searchPlaceholder: "विभाग, पाठ्यक्रम, विषय, प्रश्न, संकाय, सूचना या संसाधन खोजें...",
+      academicsCta: "शैक्षणिक जानकारी देखें",
+      admissionsCta: "प्रवेश जानकारी",
     },
     workbook: {
       marksLabel: "अंक",
-      verifiedBadge: "शिक्षक समीक्षित (डेमो नमूना)",
+      reviewedBadge: "संकाय समीक्षित (डेमो कार्यप्रवाह)",
+      sampleBadge: "डेमो नमूना उत्तर (आधिकारिक नहीं)",
       pendingBadge: "समीक्षा लंबित",
       demoNotice:
-        "प्रदर्शन सामग्री: यह उत्तर प्रस्तुति दिखाने के लिए है। कृपया अपने आधिकारिक पाठ्यक्रम से मिलान करें।",
-      keywords: "मुख्य शब्द (Keywords)",
+        "प्रदर्शन सामग्री सूचना: ये नमूना उत्तर केवल अध्ययन संरचना दिखाने के लिए हैं, आधिकारिक परीक्षा दस्तावेज नहीं हैं।",
+      keywords: "प्रमुख शब्द (Keywords)",
       examTip: "परीक्षा लेखन सुझाव",
       formulas: "प्रमुख सूत्र और प्रतीक",
       diagrams: "नामांकित आरेख",
       examples: "उदाहरण",
-      applications: "उपयोग",
+      applications: "व्यावहारिक उपयोग",
       conclusion: "निष्कर्ष",
       references: "संदर्भ",
       distractionFree: "पठन मोड",
@@ -150,42 +165,47 @@ export const translations: Record<LanguageCode, UIStrings> = {
     },
   },
   mr: {
-    appName: "ExamEase",
-    tagline: "स्मार्ट अभ्यास करा. उत्तम लिहा. अधिक गुण मिळवा.",
+    appName: "Kasturi College of Engineering",
+    tagline: "अभियांत्रिकी शिक्षण, संरचित अभ्यास आणि कॅम्पस नवोपक्रम",
     nav: {
       home: "मुख्यपृष्ठ",
-      browse: "वर्कबुक पहा",
-      subjects: "विषय",
-      tools: "अभ्यास साधने",
-      howItWorks: "कसे कार्य करते",
-      about: "आमच्याबद्दल",
+      about: "माहिती",
+      academics: "शैक्षणिक",
+      departments: "विभाग",
+      admissions: "प्रवेश",
+      facilities: "सुविधा",
+      campusLife: "कॅम्पस जीवन",
+      studentCorner: "विद्यार्थी कॉर्नर",
+      resources: "अभ्यास संसाधने",
+      notices: "सूचना",
       contact: "संपर्क",
       login: "लॉगिन",
       register: "नोंदणी",
-      dashboard: "विद्यार्थी डॅशबोर्ड",
-      teacherPortal: "शिक्षक पोर्टल",
-      adminPanel: "अॅडमिन पॅनेल",
+      dashboard: "विद्यार्थी पोर्टल",
+      facultyPortal: "प्राध्यापक पोर्टल",
+      adminPanel: "प्रशासन डॅशबोर्ड",
     },
     hero: {
-      heading: "परीक्षेच्या तयारीचा तुमचा सर्वात स्मार्ट मार्ग.",
+      heading: "Welcome to Kasturi College of Engineering",
       description:
-        "अभ्यासक्रमावर आधारित, गुणांनुसार उत्तरे शोधा आणि परीक्षेत ती नेमकी कशी लिहावीत ते शिका.",
-      searchPlaceholder: "प्रश्न, विषय, प्रकरण, सूत्रे किंवा महत्त्वाचे शब्द शोधा...",
-      browseCta: "वर्कबुक पहा",
-      exploreCta: "विषय पहा",
+        "अभियांत्रिकी अभ्यासक्रम, विभाग प्रयोगशाळा, संरचित अभ्यास साहित्य, विद्यार्थी व प्राध्यापक पोर्टल आणि महाविद्यालयीन सूचना एकाच ठिकाणी पहा.",
+      searchPlaceholder: "विभाग, अभ्यासक्रम, विषय, प्रश्न, प्राध्यापक किंवा सूचना शोधा...",
+      academicsCta: "शैक्षणिक माहिती पहा",
+      admissionsCta: "प्रवेश माहिती",
     },
     workbook: {
       marksLabel: "गुण",
-      verifiedBadge: "शिक्षक तपासलेले (डेमो नमुना)",
+      reviewedBadge: "प्राध्यापक तपासलेले (डेमो प्रक्रिया)",
+      sampleBadge: "डेमो नमुना उत्तर (अधिकृत नाही)",
       pendingBadge: "तपासणी प्रलंबित",
       demoNotice:
-        "प्रात्यक्षिक साहित्य: हे उत्तर रचनेचे उदाहरण आहे. कृपया अधिकृत अभ्यासक्रमाशी पडताळणी करा.",
+        "प्रात्यक्षिक साहित्य सूचना: ही नमुना उत्तरे अभ्यासासाठी उदाहरण म्हणून आहेत, अधिकृत परीक्षा कागदपत्रे नाहीत.",
       keywords: "महत्त्वाचे शब्द (Keywords)",
       examTip: "परीक्षा लेखन टीप",
       formulas: "महत्त्वाची सूत्रे आणि चिन्हे",
       diagrams: "नामनिर्देशित आकृत्या",
       examples: "सोडवलेली उदाहरणे",
-      applications: "उपयोग",
+      applications: "व्यावहारिक उपयोग",
       conclusion: "निष्कर्ष",
       references: "संदर्भ",
       distractionFree: "वाचन मोड",

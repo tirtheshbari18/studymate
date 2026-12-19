@@ -1,8 +1,8 @@
 {
-  "name": "examease",
+  "name": "kasturi-college-of-engineering",
   "version": "1.0.0",
   "private": true,
-  "description": "ExamEase — Chapter-wise and Marks-wise Examination Answer Workbook Platform",
+  "description": "Kasturi College of Engineering — Official-Style College Website, Academic Portal, Study Resources, Faculty & Admin Platform",
   "engines": {
     "node": ">=20.0.0"
   },

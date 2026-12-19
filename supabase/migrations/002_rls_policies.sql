@@ -1,13 +1,7 @@
 -- ==============================================================================
--- ExamEase PostgreSQL Schema Migration 002: Row Level Security (RLS) Policies
--- Enforces strict separation between Students, Teachers, and Admins.
+-- Kasturi College of Engineering PostgreSQL Schema Migration 002: Row Level Security (RLS)
+-- Strictly isolates Student, Faculty, Admin, and Public Visitor permissions.
 -- ==============================================================================
-
--- Helper functions to check authenticated user's role
-CREATE OR REPLACE FUNCTION public.current_user_role()
-RETURNS TEXT AS $$
-  SELECT role FROM public.profiles WHERE id = auth.uid() LIMIT 1;
-$$ LANGUAGE SQL SECURITY DEFINER STABLE;
 
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN AS $$
@@ -16,19 +10,18 @@ RETURNS BOOLEAN AS $$
   );
 $$ LANGUAGE SQL SECURITY DEFINER STABLE;
 
-CREATE OR REPLACE FUNCTION public.is_teacher_or_admin()
+CREATE OR REPLACE FUNCTION public.is_faculty_or_admin()
 RETURNS BOOLEAN AS $$
   SELECT EXISTS (
-    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('teacher', 'admin') AND is_active = TRUE
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('faculty', 'admin') AND is_active = TRUE
   );
 $$ LANGUAGE SQL SECURITY DEFINER STABLE;
 
 -- Enable RLS across all tables
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.universities ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.education_boards ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.education_levels ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.standards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.permissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.website_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.branches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.academic_years ENABLE ROW LEVEL SECURITY;
@@ -37,53 +30,38 @@ ALTER TABLE public.subjects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.units ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chapters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.topics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.faculty ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.questions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.answers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.answer_keywords ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.diagrams ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.resources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.study_materials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.galleries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admissions_enquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookmarks ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.collection_questions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.student_progress ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.study_history ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.personal_notes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.teacher_profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.teacher_submissions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.verification_reviews ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.content_reports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.announcements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.student_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.progress ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.downloads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.content_approvals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
--- Profiles: users read/update own profile (excluding role escalation); admins manage all
-CREATE POLICY "Users read own profile" ON public.profiles
-  FOR SELECT USING (auth.uid() = id OR public.is_admin());
+-- Public CMS & Academic Hierarchy
+CREATE POLICY "Public read roles" ON public.roles FOR SELECT USING (TRUE);
+CREATE POLICY "Admin read permissions" ON public.permissions FOR SELECT USING (public.is_admin());
+CREATE POLICY "Public read website_settings" ON public.website_settings FOR SELECT USING (TRUE);
+CREATE POLICY "Admin manage website_settings" ON public.website_settings FOR ALL USING (public.is_admin());
 
-CREATE POLICY "Users update own profile safely" ON public.profiles
-  FOR UPDATE USING (auth.uid() = id)
-  WITH CHECK (
-    auth.uid() = id
-    AND role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid())
-  );
+CREATE POLICY "Public read active departments" ON public.departments FOR SELECT USING (is_active = TRUE OR public.is_admin());
+CREATE POLICY "Admin manage departments" ON public.departments FOR ALL USING (public.is_admin());
 
-CREATE POLICY "Admins manage all profiles" ON public.profiles
-  FOR ALL USING (public.is_admin());
-
--- Public Academic Hierarchy: public read for active items, admin write
-CREATE POLICY "Public read universities" ON public.universities FOR SELECT USING (deleted_at IS NULL AND (is_active = TRUE OR public.is_admin()));
-CREATE POLICY "Admin manage universities" ON public.universities FOR ALL USING (public.is_admin());
-
-CREATE POLICY "Public read boards" ON public.education_boards FOR SELECT USING (deleted_at IS NULL AND (is_active = TRUE OR public.is_admin()));
-CREATE POLICY "Admin manage boards" ON public.education_boards FOR ALL USING (public.is_admin());
-
-CREATE POLICY "Public read levels" ON public.education_levels FOR SELECT USING (TRUE);
-CREATE POLICY "Admin manage levels" ON public.education_levels FOR ALL USING (public.is_admin());
-
-CREATE POLICY "Public read standards" ON public.standards FOR SELECT USING (TRUE);
-CREATE POLICY "Admin manage standards" ON public.standards FOR ALL USING (public.is_admin());
-
-CREATE POLICY "Public read courses" ON public.courses FOR SELECT USING (is_active = TRUE OR public.is_admin());
+CREATE POLICY "Public read active courses" ON public.courses FOR SELECT USING (is_active = TRUE OR public.is_admin());
 CREATE POLICY "Admin manage courses" ON public.courses FOR ALL USING (public.is_admin());
 
 CREATE POLICY "Public read branches" ON public.branches FOR SELECT USING (TRUE);
@@ -95,99 +73,87 @@ CREATE POLICY "Admin manage academic_years" ON public.academic_years FOR ALL USI
 CREATE POLICY "Public read semesters" ON public.semesters FOR SELECT USING (TRUE);
 CREATE POLICY "Admin manage semesters" ON public.semesters FOR ALL USING (public.is_admin());
 
-CREATE POLICY "Public read published subjects" ON public.subjects FOR SELECT USING (deleted_at IS NULL AND (is_published = TRUE OR public.is_teacher_or_admin()));
+CREATE POLICY "Public read published subjects" ON public.subjects FOR SELECT USING (deleted_at IS NULL AND (is_published = TRUE OR public.is_faculty_or_admin()));
 CREATE POLICY "Admin manage subjects" ON public.subjects FOR ALL USING (public.is_admin());
 
 CREATE POLICY "Public read units" ON public.units FOR SELECT USING (TRUE);
 CREATE POLICY "Admin manage units" ON public.units FOR ALL USING (public.is_admin());
 
-CREATE POLICY "Public read published chapters" ON public.chapters FOR SELECT USING (deleted_at IS NULL AND (is_published = TRUE OR public.is_teacher_or_admin()));
+CREATE POLICY "Public read published chapters" ON public.chapters FOR SELECT USING (deleted_at IS NULL AND (is_published = TRUE OR public.is_faculty_or_admin()));
 CREATE POLICY "Admin manage chapters" ON public.chapters FOR ALL USING (public.is_admin());
 
 CREATE POLICY "Public read topics" ON public.topics FOR SELECT USING (TRUE);
 CREATE POLICY "Admin manage topics" ON public.topics FOR ALL USING (public.is_admin());
 
--- Questions & Answers: published visible publicly; drafts/submitted visible to authors, teachers, admins
+-- Profiles, Faculty & Students (no public access to private student records)
+CREATE POLICY "Users read own profile or admin" ON public.profiles FOR SELECT USING (auth.uid() = id OR public.is_admin());
+CREATE POLICY "Users update own profile safely" ON public.profiles
+  FOR UPDATE USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id AND role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid()));
+CREATE POLICY "Admin manage all profiles" ON public.profiles FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Public read authorized faculty directory" ON public.faculty
+  FOR SELECT USING ((is_active = TRUE AND public_display_authorized = TRUE) OR auth.uid() = user_id OR public.is_admin());
+CREATE POLICY "Faculty update own record or admin" ON public.faculty FOR ALL USING (auth.uid() = user_id OR public.is_admin());
+
+CREATE POLICY "Students read own record or admin" ON public.students FOR SELECT USING (auth.uid() = user_id OR public.is_admin());
+CREATE POLICY "Admin manage students" ON public.students FOR ALL USING (public.is_admin());
+
+-- Questions, Answers, Diagrams, Study Materials, Assignments
 CREATE POLICY "Read published or authorized questions" ON public.questions
-  FOR SELECT USING (
-    deleted_at IS NULL AND (
-      (verification_status = 'PUBLISHED' AND is_archived = FALSE)
-      OR author_id = auth.uid()
-      OR public.is_teacher_or_admin()
-    )
-  );
-
-CREATE POLICY "Teachers create draft or submitted questions" ON public.questions
-  FOR INSERT WITH CHECK (
-    public.is_teacher_or_admin()
-    AND (
-      public.is_admin()
-      OR (verification_status IN ('DRAFT', 'SUBMITTED') AND is_teacher_verified = FALSE)
-    )
-  );
-
-CREATE POLICY "Admins manage all questions" ON public.questions
-  FOR ALL USING (public.is_admin());
+  FOR SELECT USING (deleted_at IS NULL AND ((verification_status = 'PUBLISHED' AND is_archived = FALSE) OR author_id = auth.uid() OR public.is_faculty_or_admin()));
+CREATE POLICY "Faculty create draft or submitted questions" ON public.questions
+  FOR INSERT WITH CHECK (public.is_faculty_or_admin() AND (public.is_admin() OR (verification_status IN ('DRAFT', 'SUBMITTED') AND is_faculty_reviewed = FALSE)));
+CREATE POLICY "Admin manage all questions" ON public.questions FOR ALL USING (public.is_admin());
 
 CREATE POLICY "Read answers for accessible questions" ON public.answers
-  FOR SELECT USING (
-    EXISTS (
-      SELECT 1 FROM public.questions q
-      WHERE q.id = answers.question_id AND q.deleted_at IS NULL
-        AND ((q.verification_status = 'PUBLISHED' AND q.is_archived = FALSE) OR q.author_id = auth.uid() OR public.is_teacher_or_admin())
-    )
-  );
-
-CREATE POLICY "Teachers and admins write answers" ON public.answers
-  FOR ALL USING (public.is_teacher_or_admin());
+  FOR SELECT USING (EXISTS (
+    SELECT 1 FROM public.questions q WHERE q.id = answers.question_id AND q.deleted_at IS NULL
+      AND ((q.verification_status = 'PUBLISHED' AND q.is_archived = FALSE) OR q.author_id = auth.uid() OR public.is_faculty_or_admin())
+  ));
+CREATE POLICY "Faculty and admin manage answers" ON public.answers FOR ALL USING (public.is_faculty_or_admin());
 
 CREATE POLICY "Public read diagrams" ON public.diagrams FOR SELECT USING (TRUE);
-CREATE POLICY "Teachers upload diagrams" ON public.diagrams FOR INSERT WITH CHECK (public.is_teacher_or_admin());
-CREATE POLICY "Admins manage diagrams" ON public.diagrams FOR ALL USING (public.is_admin());
+CREATE POLICY "Faculty upload diagrams" ON public.diagrams FOR INSERT WITH CHECK (public.is_faculty_or_admin());
+CREATE POLICY "Admin manage diagrams" ON public.diagrams FOR ALL USING (public.is_admin());
 
-CREATE POLICY "Public read resources" ON public.resources FOR SELECT USING (TRUE);
-CREATE POLICY "Admins manage resources" ON public.resources FOR ALL USING (public.is_admin());
+CREATE POLICY "Public read published materials" ON public.study_materials FOR SELECT USING (is_published = TRUE OR public.is_faculty_or_admin());
+CREATE POLICY "Faculty manage authorized materials" ON public.study_materials FOR ALL USING (public.is_faculty_or_admin());
 
--- Student private data: strict ownership
+CREATE POLICY "Authenticated read published assignments" ON public.assignments FOR SELECT USING (auth.uid() IS NOT NULL AND (is_published = TRUE OR public.is_faculty_or_admin()));
+CREATE POLICY "Faculty manage assignments" ON public.assignments FOR ALL USING (public.is_faculty_or_admin());
+
+-- Notices, Events, Galleries, Enquiries, Contact & Feedback
+CREATE POLICY "Public read active notices" ON public.notices FOR SELECT USING (is_active = TRUE OR public.is_faculty_or_admin());
+CREATE POLICY "Authorized faculty or admin publish notices" ON public.notices
+  FOR INSERT WITH CHECK (public.is_admin() OR EXISTS (SELECT 1 FROM public.faculty f WHERE f.user_id = auth.uid() AND f.can_publish_notices = TRUE));
+CREATE POLICY "Admin manage notices" ON public.notices FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Public read active events" ON public.events FOR SELECT USING (is_active = TRUE OR public.is_admin());
+CREATE POLICY "Admin manage events" ON public.events FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Public read galleries" ON public.galleries FOR SELECT USING (TRUE);
+CREATE POLICY "Admin manage galleries" ON public.galleries FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Public submit admission enquiries" ON public.admissions_enquiries FOR INSERT WITH CHECK (TRUE);
+CREATE POLICY "Admin manage admission enquiries" ON public.admissions_enquiries FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Public submit contact messages" ON public.contact_messages FOR INSERT WITH CHECK (TRUE);
+CREATE POLICY "Admin manage contact messages" ON public.contact_messages FOR ALL USING (public.is_admin());
+
+CREATE POLICY "Submit feedback" ON public.feedback FOR INSERT WITH CHECK (TRUE);
+CREATE POLICY "Read own feedback or faculty/admin" ON public.feedback FOR SELECT USING (auth.uid() = user_id OR public.is_faculty_or_admin());
+CREATE POLICY "Admin update feedback" ON public.feedback FOR UPDATE USING (public.is_admin());
+
+-- Student Personal Data & Governance
 CREATE POLICY "Own bookmarks" ON public.bookmarks FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Own collections" ON public.collections FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Own collection_questions" ON public.collection_questions
-  FOR ALL USING (
-    EXISTS (SELECT 1 FROM public.collections c WHERE c.id = collection_id AND c.user_id = auth.uid())
-  );
-CREATE POLICY "Own student_progress" ON public.student_progress FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Own study_history" ON public.study_history FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Own personal_notes" ON public.personal_notes FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
--- Teacher portal
-CREATE POLICY "Read teacher profiles" ON public.teacher_profiles FOR SELECT USING (public_display_authorized = TRUE OR auth.uid() = user_id OR public.is_admin());
-CREATE POLICY "Manage own teacher profile or admin" ON public.teacher_profiles FOR ALL USING (auth.uid() = user_id OR public.is_admin());
-
-CREATE POLICY "Teachers read own submissions or reviewers" ON public.teacher_submissions
-  FOR SELECT USING (auth.uid() = teacher_id OR public.is_teacher_or_admin());
-CREATE POLICY "Teachers insert own submissions" ON public.teacher_submissions
-  FOR INSERT WITH CHECK (auth.uid() = teacher_id AND public.is_teacher_or_admin());
-CREATE POLICY "Admins manage submissions" ON public.teacher_submissions FOR ALL USING (public.is_admin());
-
-CREATE POLICY "Public read approval reviews" ON public.verification_reviews
-  FOR SELECT USING (decision IN ('APPROVED', 'PUBLISHED') OR public.is_teacher_or_admin());
-CREATE POLICY "Authorized reviewers create reviews" ON public.verification_reviews
-  FOR INSERT WITH CHECK (
-    public.is_admin() OR EXISTS (
-      SELECT 1 FROM public.teacher_profiles tp WHERE tp.user_id = auth.uid() AND tp.can_approve = TRUE
-    )
-  );
-
--- Content Reports & Announcements & Notifications & Audit Logs
-CREATE POLICY "Authenticated or guest report creation" ON public.content_reports
-  FOR INSERT WITH CHECK (TRUE);
-CREATE POLICY "Reporters read own and admins read all reports" ON public.content_reports
-  FOR SELECT USING (auth.uid() = reporter_id OR public.is_admin());
-CREATE POLICY "Admins update reports" ON public.content_reports FOR UPDATE USING (public.is_admin());
-
-CREATE POLICY "Public read active announcements" ON public.announcements FOR SELECT USING (is_active = TRUE OR public.is_admin());
-CREATE POLICY "Admin manage announcements" ON public.announcements FOR ALL USING (public.is_admin());
-
+CREATE POLICY "Own student_notes" ON public.student_notes FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Own progress" ON public.progress FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Own notifications" ON public.notifications FOR ALL USING (auth.uid() = user_id OR public.is_admin());
+CREATE POLICY "Own downloads" ON public.downloads FOR ALL USING (auth.uid() = user_id OR public.is_admin()) WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Read content approvals" ON public.content_approvals FOR SELECT USING (public.is_faculty_or_admin());
+CREATE POLICY "Insert content approvals" ON public.content_approvals FOR INSERT WITH CHECK (public.is_faculty_or_admin());
+
 CREATE POLICY "Admin read audit logs" ON public.audit_logs FOR SELECT USING (public.is_admin());
-CREATE POLICY "Server insert audit logs" ON public.audit_logs FOR INSERT WITH CHECK (public.is_teacher_or_admin());
+CREATE POLICY "Faculty/Admin insert audit logs" ON public.audit_logs FOR INSERT WITH CHECK (public.is_faculty_or_admin());

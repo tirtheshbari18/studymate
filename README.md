@@ -1,105 +1,119 @@
-# ExamEase — Chapter-Wise & Marks-Wise Examination Answer Workbook Platform
+# Kasturi College of Engineering — Official-Style College Website & Academic Portal
 
-> **Study Smarter. Write Better. Score Better.**
+A full-stack, responsive engineering college web platform built exclusively for **Kasturi College of Engineering** using Next.js App Router, TypeScript, Tailwind CSS, Zod, KaTeX, jsPDF, Recharts, and Supabase PostgreSQL (with automatic Local Demonstration Mode fallback).
 
-ExamEase is a full-stack educational examination preparation platform built for **School students (Standards 8–12)**, **Diploma learners**, **Undergraduate & Engineering students**, and **Educators**. Instead of unstructured notes, ExamEase organizes model examination answers hierarchically by:
-
-**University / Board → Level / Standard → Course / Branch → Semester → Subject → Chapter → Question → Marks (1M, 2M, 5M, 8M, 10M)**
+> **Honesty & Editable Placeholder Notice:** All sample institutional descriptions, demonstration faculty placeholders, admission fee notes, schedules, and demonstration study answers included in the repository seed are clearly labeled as **`DEMO`** or **`Editable Placeholder`**. No official college history, accreditation, university affiliation, rankings, faculty names, or official results are fabricated. Administrators can replace every placeholder cleanly via the Admin Dashboard (`/admin`).
 
 ---
 
-## Key Features
+## Key Capabilities
 
-- **Structured Answer Workbook Engine**: Marks-adapted layouts (2-mark concise definitions, 5-mark structured explanations, 10-mark full derivations with headings, KaTeX math equations, syntax-highlighted code, labeled SVG diagrams, tables, keywords, and exam-writing tips).
-- **Honest Verification & Demo Labeling**: Unreviewed submissions never appear teacher-verified. All sample datasets are explicitly identified as demonstration content.
-- **Typo-Tolerant Global Search**: Autocomplete suggestions, recent search history, marks/difficulty/verification filters, highlighted matches, and empty-result guidance.
-- **A4 PDF & Print Workbook Generator**: Generates multi-page A4 PDF workbooks with cover page, table of contents, page numbers, headers/footers, and embedded diagrams, plus selective A4 print views (`/print`).
-- **Student Account & Study Dashboard**: Registration/login, bookmarks, revision flags, custom collections, personal notes, chapter progress tracking, revision planner, and notification center.
-- **Student Prep Tools (`/tools`)**: Quick Revision Mode, Practice Mode with self-evaluation checklist, Timed Mock Tests (with objective MCQ + written modes), Formula Library, Diagram Library, and Answer Writing Guide.
-- **Teacher Portal (`/teacher`)**: Submit structured model answers, preview layouts, upload diagrams securely (`/api/uploads`), and execute the `DRAFT → SUBMITTED → UNDER_REVIEW → APPROVED / REJECTED → PUBLISHED` workflow.
-- **Admin Control Panel (`/admin`)**: Server-enforced RBAC console with Recharts analytics, zero-result search gap insights, content publishing/archiving, bulk CSV/JSON export & import with duplicate detection, hierarchy CRUD, user permissions, report triage, and audit logs.
-- **Multilingual-Ready Architecture**: English (`en`), Hindi (`hi`), and Marathi (`mr`) UI and manually-reviewed translation support.
+### Public Institutional Website
+- **Homepage (`/`)**: Hero showcase, editable Quick Links, Mission & Vision preview, configurable Academic Programs & Departments, Campus Facilities, Latest Notices, Campus Life highlights, editable Statistics, Light/Dark mode, and responsive navigation dropdowns.
+- **About (`/about`)**: History, Vision & Mission, Principal's Message, Management, Infrastructure, Achievements, and Policies — all editable from Website Settings in Admin.
+- **Academics (`/academics`, `/academics/courses`, `/academics/calendar`, `/academics/regulations`, `/academics/syllabus`, `/academics/examinations`, `/academics/results`)**: 8-level academic hierarchy (`College -> Course -> Branch -> Academic Year -> Semester -> Subject -> Unit -> Chapter -> Topic`), Academic Calendar PDF download, and Regulations.
+- **Departments (`/departments`, `/departments/[slug]`)**: Configurable department pages (e.g., Computer, Mechanical, Civil, Electronics, Electrical Engineering) with overview, laboratories, facilities, faculty directory, study materials, student projects, events, and notices.
+- **Admissions (`/admissions`)**: Configurable eligibility, procedure, document checklist, fee/deadline placeholders, FAQs, Admissions Information PDF download/preview, and validated Admissions Enquiry submission stored securely in the database.
+- **Faculty Directory (`/faculty`)**: Searchable and filterable faculty cards displaying authorized placeholder/verified profiles.
+- **Facilities (`/facilities`) & Campus Life (`/campus-life`)**: Library, laboratories, workshops, auditorium, technical festivals, seminars, sports, cultural activities, student projects, and galleries.
+- **Notices (`/notices`), Contact & Feedback (`/contact`), Privacy (`/privacy`) & Terms (`/terms`), SEO (`sitemap.xml`, `robots.txt`)**.
+
+### Study Material, Question Bank & Search
+- **Study Resources (`/resources`, `/subjects`, `/subjects/[subjectSlug]/[chapterSlug]/[questionSlug]`, `/tools`, `/print`)**:
+  - Structured Question Bank supporting **2, 4, 5, 8, and 10-mark** academic questions with definitions, step-by-step explanations, KaTeX mathematical formulas, labeled SVG/image diagrams, code blocks, numbered points, tables, and visual A4 PDF export + in-app PDF Viewer Modal.
+  - Sample answers are labeled **`Demo Sample (Not Official)`** unless marked reviewed via the faculty workflow (**`Faculty Reviewed (Demo Workflow)`**).
+  - Study Tools (`/tools`): Revision Checklist, Practice Mode, Timed Mock Test, Formula Sheet, and Diagram Gallery.
+- **Global Search (`/search` & Header Search Bar)**: Instant search across 9 entities (`department`, `course`, `subject`, `chapter`, `question`, `faculty`, `notice`, `event`, `material`) with typo tolerance, recent searches, filters, sorting, and highlighted matches.
+
+### Role-Based Portals & Security
+- **Student Corner & Dashboard (`/student-corner`, `/dashboard`)**: Profile settings, bookmarks, collections, personal notes, progress tracker, study planner, download history, timetable, notifications, student feedback, data export (`GET /api/auth/me?export=1`), and account deletion (`DELETE /api/auth/me`).
+- **Faculty Portal (`/faculty-portal`)**: Assigned subject management, study material/PDF/diagram uploads (`POST /api/uploads` with strict MIME/magic-byte validation), assignment management, question/answer creation, review workflow (`SUBMITTED -> UNDER_REVIEW -> APPROVED` / `REJECTED`), and student feedback review.
+- **Administration Dashboard (`/admin`)**: Institutional metrics overview + charts, Website Settings CMS, Department & Faculty Manager, Academic Hierarchy & Syllabus Manager, Question Bank moderation & publishing, Bulk JSON Import/Export, Admissions Enquiry status workflow, Notices & Events publishing, User Role Manager, Feedback/Contact/Content Reports resolution, and Audit Logs.
+- **RBAC Enforcement**: Server-side session cookies (`kce_session` signed with HMAC-SHA256 in Demo Mode, Supabase Auth + Row Level Security in Production Mode) returning HTTP `401`/`403` on unauthorized access.
 
 ---
 
-## Demo Mode vs. Production Mode
+## Tech Stack
 
-| Aspect | Local Demonstration Mode (Default) | Production Mode (Supabase) |
-| :--- | :--- | :--- |
-| **Activation** | Automatic when `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are blank | Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| **Database** | Persistent atomic local datastore (`.examease-data/db.json`) seeded on first boot | PostgreSQL on Supabase (`supabase/migrations/001..003.sql`) |
-| **Authentication** | Node `scrypt` password hashing + HMAC-SHA256 signed HTTP-only cookies | Supabase Auth (Email, Password Reset, optional Google OAuth) |
-| **Security** | Server-side Zod validation, rate limiting, and RBAC checks | All server checks + PostgreSQL Row Level Security (RLS) policies |
-| **Diagrams** | `/public/diagrams/*` and validated uploads in `/public/uploads/` | Supabase Storage bucket |
+- **Framework**: Next.js 16 App Router (`react` 19, TypeScript 5)
+- **Styling & UI**: Tailwind CSS v4, Lucide icons, custom Navy/White/Gold institutional theme with Light & Dark modes
+- **Validation**: Zod schemas (`lib/validation/schemas.ts`)
+- **Math & Charts**: KaTeX (`katex`), Recharts (`recharts`)
+- **PDF Generation**: Server-side `jspdf` (`app/api/pdf`, `lib/pdf/server-pdf.ts`) and Client-side `jspdf` (`lib/pdf/client-pdf.ts`)
+- **Backend / Database**: Supabase PostgreSQL, Auth & Storage (`supabase/migrations/001..003.sql`) + automatic Local Demo Store (`.kce-data/db.json`)
+- **Testing**: Vitest (Unit & Integration) + Playwright (End-to-End Chromium)
 
 ---
 
-## Local Installation & Running
+## Quick Start (Local Demonstration Mode — Zero Setup)
 
-### Prerequisites
-- Node.js 20+ (tested on Node v24.14.1)
-- npm 10+
+When Supabase keys are omitted, the app runs automatically in **Local Demonstration Mode** backed by `.kce-data/db.json`.
 
-### Steps
 ```bash
 # 1. Install dependencies
 npm install
 
-# 2. Create environment file (optional for Demo Mode)
+# 2. Copy environment template (optional in local demo mode)
 cp .env.example .env.local
 
 # 3. Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open `http://localhost:3000`.
 
-### Demo Evaluation Accounts (Demo Mode Only)
-- **Student**: `student@examease.demo` / `Student@123`
-- **Teacher Reviewer**: `teacher@examease.demo` / `Teacher@123`
-- **Administrator**: `admin@examease.demo` / `Admin@123`
-
-*(One-click quick-fill buttons are available on `/login` in Demo Mode.)*
+### Demo Login Credentials
+| Role | Email | Password | Portal |
+|---|---|---|---|
+| **Administrator** | `admin@kasturicollege.demo` | `Admin@123` | `/admin` |
+| **Faculty** | `faculty@kasturicollege.demo` | `Faculty@123` | `/faculty-portal` |
+| **Student** | `student@kasturicollege.demo` | `Student@123` | `/dashboard` |
 
 ---
 
-## Production Setup (Supabase + Vercel)
+## Production Setup (Supabase PostgreSQL + Auth + Storage)
 
-1. Create a new Supabase project.
-2. Execute the SQL migrations in order inside the Supabase SQL Editor:
-   - [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql)
-   - [`supabase/migrations/002_rls_policies.sql`](supabase/migrations/002_rls_policies.sql)
-   - [`supabase/migrations/003_search_functions.sql`](supabase/migrations/003_search_functions.sql)
-   - [`supabase/seed/seed.sql`](supabase/seed/seed.sql)
-3. Create an admin user via Supabase Authentication, then promote their `role` in `public.profiles`:
-   ```sql
-   UPDATE public.profiles SET role = 'admin' WHERE email = 'your-admin@domain.edu';
+1. Create a new Supabase project at <https://supabase.com>.
+2. Run the SQL migrations in exact order in the **Supabase SQL Editor**:
+   1. `supabase/migrations/001_initial_schema.sql` — Tables, constraints, foreign keys, indexes, and timestamps
+   2. `supabase/migrations/002_rls_policies.sql` — Helper functions (`is_admin`, `is_faculty_or_admin`) and Row Level Security policies
+   3. `supabase/migrations/003_search_functions.sql` — Full-text academic search RPC functions
+   4. `supabase/seed/seed.sql` *(optional)* — Initial editable placeholder settings and demo taxonomy
+3. Configure **Supabase Storage** buckets (`kce-materials`, `kce-media`) with authenticated upload policies matching role permissions.
+4. Set environment variables in `.env.local` (never expose `SUPABASE_SERVICE_ROLE_KEY` or `KCE_SESSION_SECRET` to the client):
+   ```dotenv
+   KCE_DATA_MODE=supabase
+   KCE_SESSION_SECRET=<random-32+-char-secret>
+   NEXT_PUBLIC_APP_URL=https://your-domain.example
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+   SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
    ```
-4. Deploy to Vercel and configure `.env.example` keys as Vercel Environment Variables (`SUPABASE_SERVICE_ROLE_KEY` and `EXAMEASE_SESSION_SECRET` server-only).
+5. Build and run:
+   ```bash
+   npm run build
+   npm run start
+   ```
 
 ---
 
-## Testing Commands
+## Deployment Instructions (Vercel / Node.js)
+
+1. Connect your repository to Vercel (`vercel.json` specifies `"framework": "nextjs"`).
+2. Add the environment variables from `.env.example` into Vercel Project Settings.
+   - Note: Vercel serverless filesystems are ephemeral; configure Supabase (`KCE_DATA_MODE=supabase`) for persistent production storage.
+3. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` before deploying.
+
+---
+
+## Verification & Testing Commands
+
+See [docs/testing.md](docs/testing.md) for full details.
 
 ```bash
-# TypeScript check
-npm run typecheck
-
-# Unit & Integration Tests (Vitest)
-npm test
-
-# End-to-End Browser Tests (Playwright)
-npx playwright install chromium
-npm run test:e2e
-
-# Production Build
-npm run build
+npm run typecheck   # TypeScript strict check
+npm run lint        # ESLint
+npm test            # Vitest unit & integration tests
+npm run build       # Production Next.js build
+npm run test:e2e    # Playwright end-to-end suite (requires build or starts next start)
 ```
-
----
-
-## Documentation
-
-- [System Architecture](docs/architecture.md)
-- [Database ER Diagram](docs/er-diagram.md)
-- [API Reference](docs/api.md)

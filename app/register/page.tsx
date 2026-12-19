@@ -5,10 +5,11 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useAppContext } from "@/components/providers/app-providers";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
-import type { Branch, Course, EducationBoard, EducationLevel, Semester, University } from "@/types";
+import type { Branch, Course, Department, Semester } from "@/types";
 
 export default function RegisterPage() {
   const { setUser } = useAppContext();
@@ -16,20 +17,17 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"student" | "teacher">("student");
-  const [levelId, setLevelId] = useState("lvl-engineering");
-  const [universityId, setUniversityId] = useState("uni-mumbai");
-  const [boardId, setBoardId] = useState("");
+  const [role, setRole] = useState<"student" | "faculty">("student");
+  const [departmentId, setDepartmentId] = useState("dept-comp");
   const [courseId, setCourseId] = useState("crs-be");
   const [branchId, setBranchId] = useState("br-fe");
   const [semesterId, setSemesterId] = useState("sem-1");
+  const [rollNumber, setRollNumber] = useState("");
   const [language, setLanguage] = useState<"en" | "hi" | "mr">("en");
   const [submitting, setSubmitting] = useState(false);
 
   const [hierarchy, setHierarchy] = useState<{
-    universities: University[];
-    education_boards: EducationBoard[];
-    education_levels: EducationLevel[];
+    departments: Department[];
     courses: Course[];
     branches: Branch[];
     semesters: Semester[];
@@ -56,12 +54,11 @@ export default function RegisterPage() {
           email,
           password,
           role,
-          education_level_id: levelId || null,
-          university_id: universityId || null,
-          education_board_id: boardId || null,
+          department_id: departmentId || null,
           course_id: courseId || null,
           branch_id: branchId || null,
           semester_id: semesterId || null,
+          roll_number: rollNumber || null,
           preferred_language: language,
         }),
       });
@@ -72,7 +69,7 @@ export default function RegisterPage() {
       }
       setUser(data.user);
       toast.success("Account created successfully!");
-      window.location.assign(role === "teacher" ? "/teacher" : "/dashboard");
+      window.location.assign(role === "faculty" ? "/faculty-portal" : "/dashboard");
     } finally {
       setSubmitting(false);
     }
@@ -80,14 +77,15 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-10 sm:px-6">
-      <Card className="w-full">
+      <Card className="w-full border-t-4 border-t-[#0b1f3a]">
         <CardHeader>
-          <CardTitle className="text-2xl font-extrabold text-[#0f2942] dark:text-white">
-            Create Your Free ExamEase Account
+          <Badge variant="gold" className="w-fit">Kasturi College of Engineering</Badge>
+          <CardTitle className="text-2xl font-extrabold text-[#0b1f3a] dark:text-white pt-1">
+            Create Portal Account — Kasturi College of Engineering
           </CardTitle>
           <CardDescription>
-            Save bookmarks, organize personal notes, track syllabus completion, or contribute as a
-            teacher.
+            Register for Student Portal access (bookmarks, notes, downloads, timetable) or Faculty
+            Portal access.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -103,21 +101,21 @@ export default function RegisterPage() {
                   minLength={2}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Priya Deshmukh"
+                  placeholder="Enter your full name"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="reg-role" className="text-xs font-semibold">
-                  Account Type
+                  Account Role
                 </label>
                 <Select
                   id="reg-role"
                   value={role}
-                  onChange={(e) => setRole(e.target.value as "student" | "teacher")}
+                  onChange={(e) => setRole(e.target.value as "student" | "faculty")}
                 >
                   <option value="student">Student</option>
-                  <option value="teacher">Teacher / Educator</option>
+                  <option value="faculty">Faculty Member</option>
                 </Select>
               </div>
             </div>
@@ -133,7 +131,7 @@ export default function RegisterPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@college.edu"
+                  placeholder="name@kasturicollege.demo"
                 />
               </div>
 
@@ -155,48 +153,17 @@ export default function RegisterPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Education Level</label>
-                <Select value={levelId} onChange={(e) => setLevelId(e.target.value)}>
-                  {(hierarchy?.education_levels || []).map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
+                <label className="text-xs font-semibold">Department</label>
+                <Select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                  {(hierarchy?.departments || []).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
                     </option>
                   ))}
-                  {!hierarchy && <option value="lvl-engineering">Engineering &amp; Undergraduate</option>}
+                  {!hierarchy && <option value="dept-comp">Computer Engineering (Demo)</option>}
                 </Select>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold">University / Board</label>
-                <Select
-                  value={universityId || boardId}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val.startsWith("uni-")) {
-                      setUniversityId(val);
-                      setBoardId("");
-                    } else {
-                      setBoardId(val);
-                      setUniversityId("");
-                    }
-                  }}
-                >
-                  {(hierarchy?.universities || []).map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
-                  {(hierarchy?.education_boards || []).map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                  {!hierarchy && <option value="uni-mumbai">Mumbai University (Demo)</option>}
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">Course</label>
                 <Select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
@@ -205,12 +172,14 @@ export default function RegisterPage() {
                       {c.name}
                     </option>
                   ))}
-                  {!hierarchy && <option value="crs-be">Bachelor of Engineering (B.E.)</option>}
+                  {!hierarchy && <option value="crs-be">B.E. / B.Tech (Demo)</option>}
                 </Select>
               </div>
+            </div>
 
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Branch / Stream</label>
+                <label className="text-xs font-semibold">Branch</label>
                 <Select value={branchId} onChange={(e) => setBranchId(e.target.value)}>
                   {(hierarchy?.branches || []).map((b) => (
                     <option key={b.id} value={b.id}>
@@ -222,7 +191,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Semester / Term</label>
+                <label className="text-xs font-semibold">Semester</label>
                 <Select value={semesterId} onChange={(e) => setSemesterId(e.target.value)}>
                   {(hierarchy?.semesters || []).map((sem) => (
                     <option key={sem.id} value={sem.id}>
@@ -234,21 +203,30 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Preferred Language</label>
-                <Select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value as "en" | "hi" | "mr")}
-                >
-                  <option value="en">English</option>
-                  <option value="hi">हिन्दी (Hindi)</option>
-                  <option value="mr">मराठी (Marathi)</option>
-                </Select>
+                <label className="text-xs font-semibold">Roll / ID (Optional)</label>
+                <Input
+                  value={rollNumber}
+                  onChange={(e) => setRollNumber(e.target.value)}
+                  placeholder="e.g. KCE-2026-101"
+                />
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold">Preferred Language</label>
+              <Select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as "en" | "hi" | "mr")}
+              >
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="mr">मराठी (Marathi)</option>
+              </Select>
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
               <UserPlus className="h-4 w-4" />
-              {submitting ? "Creating account..." : "Create Free Account"}
+              {submitting ? "Creating account..." : "Create Portal Account"}
             </Button>
 
             <p className="text-center text-xs text-slate-600 dark:text-slate-400">

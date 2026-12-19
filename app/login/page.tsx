@@ -23,7 +23,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Password reset modal state
   const [resetOpen, setResetOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetToken, setResetToken] = useState("");
@@ -46,13 +45,12 @@ export default function LoginPage() {
       }
       setUser(data.user);
       toast.success(`Welcome back, ${data.user.full_name}!`);
-      // Hard navigation ensures newly set HTTP-only cookie is read cleanly on protected server pages
       if (data.user.role === "admin") {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/admin");
-      } else if (data.user.role === "teacher") {
+      } else if (data.user.role === "faculty") {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/teacher");
+        window.location.assign("/faculty-portal");
       } else {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/dashboard");
@@ -108,13 +106,14 @@ export default function LoginPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-4 py-12 sm:px-6">
       <div className="grid w-full gap-6 md:grid-cols-5">
-        <Card className="md:col-span-3">
+        <Card className="md:col-span-3 border-t-4 border-t-[#0b1f3a]">
           <CardHeader>
-            <CardTitle className="text-2xl font-extrabold text-[#0f2942] dark:text-white">
-              Sign in to ExamEase
+            <Badge variant="gold" className="w-fit">Kasturi College of Engineering</Badge>
+            <CardTitle className="text-2xl font-extrabold text-[#0b1f3a] dark:text-white pt-1">
+              Portal Login — Kasturi College of Engineering
             </CardTitle>
             <CardDescription>
-              Access your student dashboard, bookmarks, personal notes, or educator workspace.
+              Sign in to access the Student Portal, Faculty Portal, or Administration Dashboard.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -129,7 +128,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@university.edu"
+                  placeholder="student@kasturicollege.demo"
                 />
               </div>
 
@@ -163,65 +162,66 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH === "true" && (
-              <Button variant="outline" className="w-full" type="button">
-                Continue with Google
-              </Button>
-            )}
-
             <p className="text-center text-xs text-slate-600 dark:text-slate-400">
-              New to ExamEase?{" "}
+              New student or faculty member?{" "}
               <Link href="/register" className="font-bold text-blue-600 hover:underline">
-                Create a free account
+                Register an account
               </Link>
             </p>
           </CardContent>
         </Card>
 
         {/* Demo Mode Quick Fill Panel */}
-        <Card className="md:col-span-2 bg-slate-50/70 dark:bg-slate-900/50">
+        <Card className="md:col-span-2 bg-slate-50/70 dark:bg-slate-900/50 border-t-4 border-t-[#c89b3c]">
           <CardHeader>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-blue-600" />
+              <ShieldCheck className="h-4 w-4 text-[#c89b3c]" />
               <Badge variant="warning">Demo Mode</Badge>
             </div>
             <CardTitle className="text-base">Quick Demo Accounts</CardTitle>
             <CardDescription className="text-xs">
-              Click any role below to fill demonstration credentials for evaluation.
+              Click any role below to fill demonstration credentials for Kasturi College of
+              Engineering.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2.5">
             <button
               type="button"
-              onClick={() => fillDemoAccount("student@examease.demo", "Student@123")}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left hover:border-blue-500 transition-colors cursor-pointer"
+              onClick={() => fillDemoAccount("student@kasturicollege.demo", "Student@123")}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left hover:border-[#c89b3c] transition-colors cursor-pointer"
             >
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
+              <div className="text-xs font-bold text-[#0b1f3a] dark:text-white">
                 Student Demo Account
               </div>
-              <div className="text-[11px] text-slate-500">student@examease.demo / Student@123</div>
+              <div className="text-[11px] text-slate-500">
+                student@kasturicollege.demo / Student@123
+              </div>
             </button>
 
             <button
               type="button"
-              onClick={() => fillDemoAccount("teacher@examease.demo", "Teacher@123")}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left hover:border-blue-500 transition-colors cursor-pointer"
+              onClick={() => fillDemoAccount("faculty@kasturicollege.demo", "Faculty@123")}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left hover:border-[#c89b3c] transition-colors cursor-pointer"
             >
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Teacher Reviewer Account
+              <div className="text-xs font-bold text-[#0b1f3a] dark:text-white">
+                Faculty Portal Account
               </div>
-              <div className="text-[11px] text-slate-500">teacher@examease.demo / Teacher@123</div>
+              <div className="text-[11px] text-slate-500">
+                faculty@kasturicollege.demo / Faculty@123
+              </div>
             </button>
 
             <button
               type="button"
-              onClick={() => fillDemoAccount("admin@examease.demo", "Admin@123")}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left hover:border-blue-500 transition-colors cursor-pointer"
+              onClick={() => fillDemoAccount("admin@kasturicollege.demo", "Admin@123")}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left hover:border-[#c89b3c] transition-colors cursor-pointer"
             >
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Admin Control Account
+              <div className="text-xs font-bold text-[#0b1f3a] dark:text-white">
+                Admin Dashboard Account
               </div>
-              <div className="text-[11px] text-slate-500">admin@examease.demo / Admin@123</div>
+              <div className="text-[11px] text-slate-500">
+                admin@kasturicollege.demo / Admin@123
+              </div>
             </button>
           </CardContent>
         </Card>
@@ -232,7 +232,7 @@ export default function LoginPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-blue-600" />
+              <KeyRound className="h-4 w-4 text-[#c89b3c]" />
               Reset Password
             </DialogTitle>
             <DialogDescription>

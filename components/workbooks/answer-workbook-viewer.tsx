@@ -51,7 +51,7 @@ export function AnswerWorkbookViewer({
   relatedQuestions: QuestionWithDetails[];
 }) {
   const { user, language, strings } = useAppContext();
-  const { question, answer, subject, chapter, university, education_board, diagrams } = details;
+  const { question, answer, subject, chapter, department, diagrams } = details;
 
   const [distractionFree, setDistractionFree] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
@@ -261,8 +261,8 @@ export function AnswerWorkbookViewer({
             Home
           </Link>
           <span>/</span>
-          <Link href="/browse" className="hover:text-blue-600">
-            Workbooks
+          <Link href="/resources" className="hover:text-blue-600">
+            Study Resources
           </Link>
           <span>/</span>
           <Link href={`/subjects/${subject.slug}`} className="hover:text-blue-600">
@@ -366,15 +366,15 @@ export function AnswerWorkbookViewer({
               )}
             </div>
 
-            {question.is_teacher_verified && question.verification_status === "PUBLISHED" ? (
+            {question.is_faculty_reviewed ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 px-3 py-1 text-xs font-semibold text-emerald-100">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {strings.workbook.verifiedBadge}
+                {strings.workbook.reviewedBadge}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-300/40 px-3 py-1 text-xs font-semibold text-amber-100">
                 <Clock className="h-3.5 w-3.5" />
-                {strings.workbook.pendingBadge} ({question.verification_status})
+                {strings.workbook.sampleBadge}
               </span>
             )}
           </div>
@@ -383,7 +383,7 @@ export function AnswerWorkbookViewer({
             {localized?.title || question.title}
           </h1>
           <p className="mt-2 text-xs text-blue-100 flex flex-wrap gap-x-4 gap-y-1">
-            <span>{university?.name || education_board?.name}</span>
+            <span>{department?.name || "Kasturi College of Engineering"}</span>
             <span>• {subject.title} ({subject.code})</span>
             <span>• {chapter.title}</span>
             <span>• Target Length: {question.estimated_length}</span>
@@ -716,13 +716,19 @@ export function AnswerWorkbookViewer({
           {/* Verification & Attribution Footer */}
           <div className="flex flex-col gap-2 border-t border-slate-200 dark:border-slate-800 pt-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              {question.is_teacher_verified && question.verified_by_name ? (
+              {question.is_faculty_reviewed ? (
                 <span>
-                  Reviewed by <strong className="text-slate-800 dark:text-slate-200">{question.verified_by_name}</strong> on{" "}
-                  {formatDate(question.verified_at)}
+                  Reviewed by{" "}
+                  <strong className="text-slate-800 dark:text-slate-200">
+                    {question.reviewed_by_name}
+                  </strong>{" "}
+                  on {formatDate(question.reviewed_at)}
                 </span>
               ) : (
-                <span>Verification Status: {question.verification_status} (Not yet teacher-verified)</span>
+                <span>
+                  Status: {question.verification_status} (Illustrative demo sample — not official
+                  college material)
+                </span>
               )}
             </div>
             <div>

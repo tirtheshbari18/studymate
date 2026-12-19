@@ -13,7 +13,7 @@ export default async function QuestionPage({
 }) {
   const { subjectSlug, chapterSlug, questionSlug } = await params;
   const user = await getCurrentUser();
-  const allowUnpublished = Boolean(user && (user.role === "teacher" || user.role === "admin"));
+  const allowUnpublished = Boolean(user && (user.role === "faculty" || user.role === "admin"));
 
   const data = getQuestionBySlugs(subjectSlug, chapterSlug, questionSlug, allowUnpublished);
   if (!data) notFound();

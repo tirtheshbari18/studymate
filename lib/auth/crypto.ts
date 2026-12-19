@@ -1,13 +1,13 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import type { UserRole } from "@/types";
 
-const DEV_FALLBACK_SECRET = "examease-local-demo-signing-secret-2026-nirman-lab";
+const DEV_FALLBACK_SECRET = "kasturi-college-engineering-demo-signing-secret-2026";
 
 function getSessionSecret(): string {
-  const configured = process.env.EXAMEASE_SESSION_SECRET;
+  const configured = process.env.KCE_SESSION_SECRET;
   if (configured && configured.length >= 16) return configured;
-  if (process.env.NODE_ENV === "production" && process.env.EXAMEASE_DATA_MODE === "supabase") {
-    throw new Error("EXAMEASE_SESSION_SECRET must be configured in production.");
+  if (process.env.NODE_ENV === "production" && process.env.KCE_DATA_MODE === "supabase") {
+    throw new Error("KCE_SESSION_SECRET must be configured in production.");
   }
   return DEV_FALLBACK_SECRET;
 }
