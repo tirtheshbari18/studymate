@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Notices & Announcements",
   description:
-    "College notices, examination circulars, admission announcements, and department updates at Kasturi College of Engineering.",
+    "College notices, CAP admissions announcements, examination circulars, and department updates at Terna Engineering College, Nerul, Navi Mumbai.",
 };
 
 function getActiveNotices() {

@@ -33,8 +33,8 @@ describe("Integration: End-to-End Persistence, Enquiries & Review Workflow", () 
         student_name: "Priya Nair",
         email: "priya.nair@example.com",
         phone: "9876543210",
-        course_interest: "Computer Engineering (B.E. / B.Tech Demo)",
-        message: "Requesting configurable admissions brochure details.",
+        course_interest: "B.E. Computer Engineering",
+        message: "Requesting MHT-CET CAP round reporting schedule details.",
         status: "new",
         admin_notes: "",
         created_at: new Date().toISOString(),
@@ -58,17 +58,15 @@ describe("Integration: End-to-End Persistence, Enquiries & Review Workflow", () 
       publicBefore.hits.some((h) => h.item.question.id === "q-pipeline-submitted-4")
     ).toBe(false);
 
-    // Simulate faculty review approval followed by admin publish
     await mutateDemoDb((db) => {
       const q = db.questions.find((item) => item.id === "q-pipeline-submitted-4")!;
       q.verification_status = "APPROVED";
       q.is_faculty_reviewed = true;
       q.reviewed_by_id = DEMO_USERS.facultyId;
-      q.reviewed_by_name = "Demo Faculty Account (Editable Placeholder)";
+      q.reviewed_by_name = "Demo Faculty Placeholder 01";
       q.reviewed_at = new Date().toISOString();
     });
 
-    // Still not public until PUBLISHED by admin
     const mid = readDemoDb();
     expect(
       searchDemoCatalog(mid, { query: "parallel" }).hits.some(
@@ -76,7 +74,6 @@ describe("Integration: End-to-End Persistence, Enquiries & Review Workflow", () 
       )
     ).toBe(false);
 
-    // Admin publishes
     await mutateDemoDb((db) => {
       const q = db.questions.find((item) => item.id === "q-pipeline-submitted-4")!;
       q.verification_status = "PUBLISHED";
@@ -91,13 +88,13 @@ describe("Integration: End-to-End Persistence, Enquiries & Review Workflow", () 
 
   it("supports updating configurable website settings cleanly", async () => {
     await mutateDemoDb((db) => {
-      db.website_settings.hero_heading = "Welcome to Kasturi College of Engineering";
-      db.website_settings.contact_phone = "+91-0000-111-222 (Updated Placeholder)";
+      db.website_settings.hero_heading = "Terna Engineering College";
+      db.website_settings.contact_phone = "022-61115444 (Verified Office)";
       db.website_settings.updated_at = new Date().toISOString();
     });
 
     const after = readDemoDb();
-    expect(after.website_settings.college_name).toBe("Kasturi College of Engineering");
-    expect(after.website_settings.contact_phone).toContain("Updated Placeholder");
+    expect(after.website_settings.college_name).toBe("Terna Engineering College");
+    expect(after.website_settings.contact_phone).toContain("022-61115444");
   });
 });

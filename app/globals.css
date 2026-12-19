@@ -4,41 +4,39 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0b1f3a;
+  --background: #faf9f6;
+  --foreground: #141a24;
   --card: #ffffff;
-  --card-foreground: #0b1f3a;
-  --primary: #0b1f3a;
+  --card-foreground: #141a24;
+  --primary: #0f2544;
   --primary-foreground: #ffffff;
-  --gold: #c89b3c;
-  --gold-soft: #fef3c7;
-  --accent: #1d4ed8;
-  --accent-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --border: #e2e8f0;
-  --ring: #c89b3c;
+  --crimson: #9b1c24;
+  --crimson-soft: #fdf2f2;
+  --heritage-brass: #8c6d2c;
+  --muted: #f2efe9;
+  --muted-foreground: #4b5563;
+  --border: #dfdcd5;
+  --ring: #9b1c24;
 }
 
 .dark {
-  --background: #060f1d;
-  --foreground: #f1f5f9;
-  --card: #0d1b2f;
-  --card-foreground: #f1f5f9;
-  --primary: #1e40af;
+  --background: #0d1117;
+  --foreground: #eceae4;
+  --card: #141a23;
+  --card-foreground: #eceae4;
+  --primary: #1a3a66;
   --primary-foreground: #ffffff;
-  --gold: #e5be67;
-  --gold-soft: #422006;
-  --accent: #3b82f6;
-  --accent-foreground: #ffffff;
-  --muted: #132238;
-  --muted-foreground: #94a3b8;
-  --border: #1e293b;
-  --ring: #e5be67;
+  --crimson: #d94e56;
+  --crimson-soft: #2c1418;
+  --heritage-brass: #c9a75c;
+  --muted: #1b222e;
+  --muted-foreground: #9aa4b2;
+  --border: #252e3d;
+  --ring: #d94e56;
 }
 
 html {
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 6.5rem;
   scroll-behavior: smooth;
 }
 
@@ -56,6 +54,20 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Respect visitor reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Print-friendly A4 Workbook & Institutional Document Rules */

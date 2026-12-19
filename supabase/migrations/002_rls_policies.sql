@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Kasturi College of Engineering PostgreSQL Schema Migration 002: Row Level Security (RLS)
+-- Terna Engineering College PostgreSQL Schema Migration 002: Row Level Security (RLS)
 -- Strictly isolates Student, Faculty, Admin, and Public Visitor permissions.
 -- ==============================================================================
 

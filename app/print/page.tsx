@@ -18,7 +18,7 @@ export default async function PrintPage({
   const sp = await searchParams;
   const db = readDemoDb();
   let items: QuestionWithDetails[] = [];
-  let title = "Kasturi College of Engineering — Printable Study Workbook";
+  let title = "Terna Engineering College, Nerul — Printable Study Workbook";
 
   if (sp.ids) {
     const ids = sp.ids.split(",").filter(Boolean);

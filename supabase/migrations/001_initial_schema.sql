@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Kasturi College of Engineering PostgreSQL Schema Migration 001: Core Relational Schema
+-- Terna Engineering College (Nerul, Navi Mumbai) Schema Migration 001: Core Schema
 -- Target: PostgreSQL 15+ / Supabase
 -- Covers all institutional CMS, academic hierarchy, portals, resources, and audit tables.
 -- ==============================================================================
@@ -24,12 +24,12 @@ CREATE TABLE IF NOT EXISTS public.permissions (
 -- 2. Institutional Settings (CMS)
 CREATE TABLE IF NOT EXISTS public.website_settings (
   id TEXT PRIMARY KEY DEFAULT 'default',
-  college_name TEXT NOT NULL DEFAULT 'Kasturi College of Engineering',
-  short_code TEXT NOT NULL DEFAULT 'KCE',
-  tagline TEXT NOT NULL DEFAULT 'Engineering Excellence Through Structured Learning & Innovation',
+  college_name TEXT NOT NULL DEFAULT 'Terna Engineering College',
+  short_code TEXT NOT NULL DEFAULT 'TEC',
+  tagline TEXT NOT NULL DEFAULT 'Autonomous Institution • Affiliated to University of Mumbai • Established 1991 • Nerul, Navi Mumbai',
   logo_url TEXT NOT NULL DEFAULT '',
-  affiliation_status TEXT NOT NULL DEFAULT 'Editable Placeholder — Official university affiliation not yet entered.',
-  accreditation_status TEXT NOT NULL DEFAULT 'Editable Placeholder — Accreditation status pending official confirmation.',
+  affiliation_status TEXT NOT NULL DEFAULT 'Affiliated to University of Mumbai • Autonomous • Approved by AICTE & DTE Maharashtra (Code: 03190)',
+  accreditation_status TEXT NOT NULL DEFAULT 'NAAC Accredited (B++) • NBA Accredited (Eligible Programs)',
   settings_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.departments (
   overview TEXT NOT NULL DEFAULT '',
   vision TEXT NOT NULL DEFAULT '',
   mission TEXT NOT NULL DEFAULT '',
-  image_url TEXT NOT NULL DEFAULT '/images/dept-computer.svg',
+  image_url TEXT NOT NULL DEFAULT '',
   hod_placeholder TEXT NOT NULL DEFAULT 'Head of Department (Editable Placeholder)',
   programs JSONB NOT NULL DEFAULT '[]'::jsonb,
   laboratories JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -185,8 +185,8 @@ CREATE TABLE IF NOT EXISTS public.faculty (
   department_id UUID NOT NULL REFERENCES public.departments(id) ON DELETE CASCADE,
   qualification TEXT NOT NULL DEFAULT 'Qualification Placeholder',
   experience TEXT NOT NULL DEFAULT 'Experience Placeholder',
-  email TEXT NOT NULL DEFAULT 'faculty@kasturicollege.demo',
-  photo_url TEXT NOT NULL DEFAULT '/images/faculty-placeholder.svg',
+  email TEXT NOT NULL DEFAULT 'faculty@ternaengg.demo',
+  photo_url TEXT NOT NULL DEFAULT '',
   areas_of_expertise JSONB NOT NULL DEFAULT '[]'::jsonb,
   subject_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
   can_approve BOOLEAN NOT NULL DEFAULT FALSE,
@@ -349,7 +349,7 @@ CREATE TABLE IF NOT EXISTS public.events (
   event_date DATE NOT NULL,
   time_label TEXT NOT NULL DEFAULT '10:00 AM',
   location TEXT NOT NULL DEFAULT 'Campus Auditorium (Placeholder)',
-  image_url TEXT NOT NULL DEFAULT '/images/event-techfest.svg',
+  image_url TEXT NOT NULL DEFAULT '',
   registration_info TEXT NOT NULL DEFAULT '',
   registration_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   registered_emails JSONB NOT NULL DEFAULT '[]'::jsonb,

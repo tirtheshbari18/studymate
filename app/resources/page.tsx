@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Study Resources & Question Bank",
   description:
-    "Navigate Course, Branch, Semester, Subject, Chapter, Topic, Notes, Syllabus PDFs, and 2/4/5/8/10-mark Question Bank at Kasturi College of Engineering.",
+    "Navigate Course, Branch, Semester, Subject, Chapter, Topic, Notes, Syllabus PDFs, and 2/4/5/8/10-mark Question Bank at Terna Engineering College, Nerul, Navi Mumbai.",
 };
 
 export default function ResourcesPage() {

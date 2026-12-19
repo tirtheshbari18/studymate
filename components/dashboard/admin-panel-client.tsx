@@ -158,7 +158,7 @@ export function AdminPanelClient({ admin }: { admin: UserProfile }) {
   const [evDesc, setEvDesc] = useState("");
 
   const [galTitle, setGalTitle] = useState("");
-  const [galUrl, setGalUrl] = useState("/images/campus-hero.svg");
+  const [galUrl, setGalUrl] = useState("");
 
   const loadAll = async () => {
     const [ovRes, siteRes, qRes, hRes, uRes, fRes, mRes, evRes, rRes] = await Promise.all([
@@ -564,8 +564,8 @@ export function AdminPanelClient({ admin }: { admin: UserProfile }) {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1b2f] p-3 shadow-sm space-y-3 md:sticky md:top-28">
           <div className="px-2">
             <Badge variant="gold">Administration Console</Badge>
-            <div className="mt-1.5 text-sm font-extrabold text-[#0b1f3a] dark:text-white">
-              Kasturi College of Engineering
+            <div className="mt-1.5 text-sm font-extrabold text-[#0f2544] dark:text-white">
+              Terna Engineering College
             </div>
             <div className="text-[11px] text-slate-500 truncate">{admin.email}</div>
           </div>
@@ -707,7 +707,7 @@ export function AdminPanelClient({ admin }: { admin: UserProfile }) {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">
-                Website Management — Kasturi College of Engineering CMS
+                Website Management — Terna Engineering College CMS
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -1427,7 +1427,7 @@ export function AdminPanelClient({ admin }: { admin: UserProfile }) {
                   <Input
                     required
                     type="email"
-                    placeholder="faculty@kasturicollege.demo"
+                    placeholder="faculty@ternaengg.demo"
                     value={facEmail}
                     onChange={(e) => setFacEmail(e.target.value)}
                   />

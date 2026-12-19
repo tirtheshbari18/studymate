@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
         user_id: null,
         ...parsed.data,
         department_name: dept?.name || "Engineering",
-        photo_url: "/images/faculty-placeholder.svg",
+        photo_url: "",
         public_display_authorized: true,
         is_demo: true,
         is_active: true,

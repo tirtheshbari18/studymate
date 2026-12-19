@@ -84,10 +84,10 @@ export function PrintClient({
       {/* A4 Print Cover */}
       <div className="rounded-xl border border-slate-300 bg-white p-8 text-slate-900 print-page-break-after">
         <div className="border-b-2 border-[#0f2942] pb-4 mb-6">
-          <div className="text-xs font-bold uppercase tracking-widest text-[#9a7222]">
-            Kasturi College of Engineering — A4 Study Workbook
+          <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#9b1c24]">
+            Terna Engineering College, Nerul — A4 Study Workbook
           </div>
-          <h2 className="mt-2 text-2xl font-extrabold text-[#0b1f3a]">{title}</h2>
+          <h2 className="mt-2 font-serif-display text-2xl font-bold text-[#0f2544]">{title}</h2>
           <p className="mt-1 text-sm text-slate-600">
             Structured Revision Material • Generated {new Date().toLocaleDateString("en-IN")}
           </p>
@@ -107,8 +107,7 @@ export function PrintClient({
           ))}
         </ol>
         <p className="mt-8 text-xs text-slate-500 border-t border-slate-200 pt-3">
-          Demonstration Notice: Sample answers illustrate structured answer formatting for Kasturi
-          College of Engineering and are not official university or examination board solutions.
+          Demonstration Notice: Sample answers illustrate structured answer formatting for Terna Engineering College students and are not official university or examination board solutions.
         </p>
       </div>
 

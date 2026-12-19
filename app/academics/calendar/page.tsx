@@ -23,9 +23,8 @@ export default function AcademicCalendarPage() {
           <h1 className="font-serif-display text-3xl font-bold text-[#0b1f3a] dark:text-white">
             Academic Calendar
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Demonstration term dates for Kasturi College of Engineering. Replace placeholder dates
-            via the Admin Dashboard before official release.
+          <p className="text-sm text-[#4b5563] dark:text-[#9aa4b2]">
+            Demonstration term dates for Terna Engineering College, Nerul. Administrators can update official term and examination dates in Website Management.
           </p>
         </div>
         <Button asChild>

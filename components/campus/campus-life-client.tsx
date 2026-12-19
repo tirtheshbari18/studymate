@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, Image as ImageIcon, MapPin, PlayCircle, Sparkles } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import { ArchivalPhotoFrame } from "@/components/ui/archival-photo-frame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -54,35 +54,60 @@ export function CampusLifeClient({
     setRegEmail("");
   };
 
-  const photoItems = galleries.filter((g) => g.media_type === "photo");
-  const videoItems = galleries.filter((g) => g.media_type === "video");
+  const chapters = [
+    { name: "IEI Student Chapter", focus: "Institution of Engineers (India) campus seminar series and engineering project exhibitions." },
+    { name: "IEEE & EXTC Forum", focus: "Embedded systems, communication theory workshops, and e-Yantra robotics initiatives." },
+    { name: "CSI & ACM Student Chapters", focus: "Coding competitions, technical symposiums, and software engineering talks." },
+    { name: "Terna Incubation Centre (TIC)", focus: "Mentorship and prototype incubation connecting engineering teams with industry challenges." },
+  ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-12">
-      <div className="space-y-2">
-        <Badge variant="gold">Events, Projects &amp; Galleries (Demo)</Badge>
-        <h1 className="font-serif-display text-3xl font-bold text-[#0b1f3a] dark:text-white sm:text-4xl">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-12">
+      <div className="border-b border-[#dfdcd5] dark:border-[#252e3d] pb-6 space-y-2">
+        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b1c24] dark:text-[#ef9a9f]">
+          Terna Engineering College • Student Societies &amp; Campus Activity
+        </div>
+        <h1 className="font-serif-display text-3xl font-bold text-[#0f2544] dark:text-white sm:text-4xl">
           Campus Life &amp; Student Activities
         </h1>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
-          Explore technical festivals, engineering workshops, seminars, sports, cultural activities,
-          student innovation projects, and photo/video galleries.
+        <p className="text-sm sm:text-base text-[#4b5563] dark:text-[#9aa4b2] max-w-3xl leading-relaxed">
+          Professional student chapters (IEI, IEEE, CSI, ACM), e-Yantra and Terna Incubation Centre workshops, sports/cultural events, student projects, and neutral campus photography placeholders.
         </p>
       </div>
 
       <DemoNoticeBanner compact />
 
-      {/* Events Section */}
+      {/* Student Technical Chapters Strip */}
+      <section className="space-y-4">
+        <h2 className="font-serif-display text-2xl font-bold text-[#0f2544] dark:text-white">
+          Student Chapters &amp; Innovation Bodies
+        </h2>
+        <div className="grid gap-px bg-[#dfdcd5] dark:bg-[#252e3d] border border-[#dfdcd5] dark:border-[#252e3d] rounded-[4px] overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+          {chapters.map((ch) => (
+            <div key={ch.name} className="bg-white dark:bg-[#141a23] p-5 space-y-1.5">
+              <h3 className="text-sm font-bold text-[#0f2544] dark:text-white">{ch.name}</h3>
+              <p className="text-xs text-[#4b5563] dark:text-[#9aa4b2] leading-relaxed">{ch.focus}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Chronological Events Ledger */}
       <section className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif-display text-2xl font-bold text-[#0b1f3a] dark:text-white">
-            College Events &amp; Workshops
-          </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9b1c24] dark:text-[#ef9a9f]">
+              Upcoming &amp; Configurable Calendar
+            </div>
+            <h2 className="font-serif-display text-2xl font-bold text-[#0f2544] dark:text-white">
+              College Events, Workshops &amp; Seminars
+            </h2>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
                 ["all", "All Events"],
-                ["technical_fest", "Tech Fest"],
+                ["technical_fest", "Symposium"],
                 ["workshop", "Workshops"],
                 ["seminar", "Seminars"],
                 ["sports", "Sports"],
@@ -93,10 +118,10 @@ export function CampusLifeClient({
                 key={k}
                 type="button"
                 onClick={() => setCategory(k)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
+                className={`rounded-[3px] px-2.5 py-1 text-xs font-semibold cursor-pointer border ${
                   category === k
-                    ? "bg-[#0b1f3a] text-[#e5be67] dark:bg-blue-600 dark:text-white"
-                    : "border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                    ? "border-[#0f2544] bg-[#0f2544] text-white"
+                    : "border-[#dfdcd5] dark:border-[#2a3342] bg-white dark:bg-[#141a23] text-[#374151] dark:text-[#cbd5e1]"
                 }`}
               >
                 {label}
@@ -105,119 +130,119 @@ export function CampusLifeClient({
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#141a23] divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
           {filteredEvents.map((ev) => {
             const dept = departments.find((d) => d.id === ev.department_id);
             return (
-              <Card key={ev.id} className="overflow-hidden flex flex-col">
-                <div className="h-44 bg-[#0b1f3a]">
-                  { }
-                  <img src={ev.image_url} alt={ev.title} className="h-full w-full object-cover" />
-                </div>
-                <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge variant="gold" className="capitalize">
-                        {ev.category.replace("_", " ")}
-                      </Badge>
-                      {dept && <Badge variant="outline">{dept.short_name}</Badge>}
-                    </div>
-                    <h3 className="text-lg font-bold text-[#0b1f3a] dark:text-white">{ev.title}</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {ev.description}
-                    </p>
-                    <div className="flex flex-wrap gap-4 text-xs text-slate-500 pt-1">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5 text-[#c89b3c]" />
-                        {ev.event_date} ({ev.time_label})
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-[#c89b3c]" />
-                        {ev.location}
-                      </span>
-                    </div>
+              <div key={ev.id} className="grid gap-4 p-5 md:grid-cols-12 md:items-center">
+                <div className="md:col-span-3 space-y-1">
+                  <div className="font-mono text-xs font-bold text-[#9b1c24] dark:text-[#ef9a9f]">
+                    {ev.event_date}
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
-                    <span className="text-[11px] text-slate-500">{ev.registration_info}</span>
-                    {ev.registration_enabled && (
-                      <Button size="sm" onClick={() => setRegEvent(ev)}>
-                        Register (Demo)
-                      </Button>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge variant="default" className="uppercase text-[10px]">
+                      {ev.category.replace("_", " ")}
+                    </Badge>
+                    {dept && (
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {dept.short_name}
+                      </Badge>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                  <div className="text-[11px] text-[#6b7280] flex items-center gap-1">
+                    <Calendar className="h-3 w-3" /> {ev.time_label}
+                  </div>
+                </div>
+
+                <div className="md:col-span-6 space-y-1">
+                  <h3 className="font-serif-display text-lg font-bold text-[#0f2544] dark:text-white">
+                    {ev.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#374151] dark:text-[#cbd5e1] leading-relaxed">
+                    {ev.description}
+                  </p>
+                  <p className="text-[11px] text-[#6b7280] flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-[#9b1c24]" /> {ev.location}
+                  </p>
+                </div>
+
+                <div className="md:col-span-3 flex flex-col sm:items-end gap-2">
+                  <span className="text-[11px] text-[#6b7280] sm:text-right">
+                    {ev.registration_info}
+                  </span>
+                  {ev.registration_enabled && (
+                    <Button size="sm" variant="outline" onClick={() => setRegEvent(ev)}>
+                      Register Interest
+                    </Button>
+                  )}
+                </div>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* Student Projects */}
+      {/* Student Projects Showcase */}
       <section className="space-y-4">
-        <h2 className="flex items-center gap-2 font-serif-display text-2xl font-bold text-[#0b1f3a] dark:text-white">
-          <Sparkles className="h-5 w-5 text-[#c89b3c]" />
-          Student Projects Showcase (Demo)
+        <h2 className="font-serif-display text-2xl font-bold text-[#0f2544] dark:text-white">
+          Student Projects Archive
         </h2>
         <div className="grid gap-5 md:grid-cols-3">
-          {projects.map((p) => {
+          {projects.map((p, idx) => {
             const dept = departments.find((d) => d.id === p.department_id);
             return (
-              <Card key={p.id} className="overflow-hidden">
-                <div className="h-36 bg-[#0b1f3a]">
-                  { }
-                  <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+              <div
+                key={p.id}
+                className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#141a23] p-5 space-y-3"
+              >
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#6b7280]">
+                  <Badge variant="navy" className="text-[10px]">
+                    {dept?.short_name || "ENG"}
+                  </Badge>
+                  <span>PROJECT 0{idx + 1} • {p.academic_year}</span>
                 </div>
-                <CardContent className="p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="navy">{dept?.short_name || "Engineering"}</Badge>
-                    <span className="text-[11px] text-slate-500">{p.academic_year}</span>
-                  </div>
-                  <h3 className="text-sm font-bold text-[#0b1f3a] dark:text-white">{p.title}</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">{p.summary}</p>
-                  <p className="text-[11px] text-slate-500">{p.team_placeholder}</p>
-                </CardContent>
-              </Card>
+                <h3 className="font-serif-display text-base font-bold text-[#0f2544] dark:text-white">
+                  {p.title}
+                </h3>
+                <p className="text-xs text-[#374151] dark:text-[#cbd5e1] leading-relaxed">
+                  {p.summary}
+                </p>
+                <div className="border-t border-[#ece9e2] dark:border-[#252e3d] pt-2 text-[11px] text-[#6b7280]">
+                  {p.team_placeholder}
+                </div>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* Photo & Video Galleries */}
+      {/* Neutral Campus Photography Gallery Plates */}
       <section className="space-y-4">
-        <h2 className="flex items-center gap-2 font-serif-display text-2xl font-bold text-[#0b1f3a] dark:text-white">
-          <ImageIcon className="h-5 w-5 text-[#c89b3c]" />
-          Photo &amp; Video Gallery (Illustrative Placeholders)
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[...photoItems, ...videoItems].map((g) => (
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9b1c24] dark:text-[#ef9a9f]">
+            Campus Photographic Plates
+          </div>
+          <h2 className="font-serif-display text-2xl font-bold text-[#0f2544] dark:text-white">
+            Photo &amp; Media Gallery Slots
+          </h2>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {galleries.map((g, idx) => (
             <button
               key={g.id}
               type="button"
               onClick={() => setLightbox(g)}
-              className="group overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1b2f] text-left hover:border-[#c89b3c] transition-all cursor-pointer"
+              className="text-left group cursor-pointer focus:outline-none"
             >
-              <div className="relative h-40 bg-[#0b1f3a]">
-                { }
-                <img
-                  src={g.thumbnail_url || g.url}
-                  alt={g.title}
-                  className="h-full w-full object-cover group-hover:scale-105 transition-transform"
-                />
-                {g.media_type === "video" && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/35">
-                    <PlayCircle className="h-10 w-10 text-[#e5be67]" />
-                  </div>
-                )}
-              </div>
-              <div className="p-3.5 space-y-1">
-                <Badge variant="outline" className="capitalize text-[10px]">
-                  {g.media_type} • {g.category}
-                </Badge>
-                <div className="text-xs font-bold text-[#0b1f3a] dark:text-white line-clamp-1">
-                  {g.title}
-                </div>
-                <p className="text-[11px] text-slate-500 line-clamp-2">{g.caption}</p>
-              </div>
+              <ArchivalPhotoFrame
+                src={g.thumbnail_url || g.url}
+                alt={g.title}
+                plateCode={`GALLERY 0${idx + 1} • ${g.media_type.toUpperCase()}`}
+                caption={g.caption}
+                aspectClass="aspect-[4/3]"
+                compact
+              />
             </button>
           ))}
         </div>
@@ -227,21 +252,21 @@ export function CampusLifeClient({
       <Dialog open={Boolean(regEvent)} onOpenChange={(o) => !o && setRegEvent(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Register Interest (Demo): {regEvent?.title}</DialogTitle>
+            <DialogTitle>Event Registration: {regEvent?.title}</DialogTitle>
             <DialogDescription>
-              Enter your email to log a demonstration event registration.
+              Enter your email to record a demonstration event registration.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRegister} className="space-y-3">
             <Input
               type="email"
               required
-              placeholder="student@kasturicollege.demo"
+              placeholder="student@ternaengg.demo"
               value={regEmail}
               onChange={(e) => setRegEmail(e.target.value)}
             />
             <Button type="submit" className="w-full">
-              Confirm Demo Registration
+              Confirm Registration
             </Button>
           </form>
         </DialogContent>
@@ -255,14 +280,12 @@ export function CampusLifeClient({
             <DialogDescription>{lightbox?.caption}</DialogDescription>
           </DialogHeader>
           {lightbox && (
-            <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-[#0b1f3a]">
-              { }
-              <img
-                src={lightbox.url}
-                alt={lightbox.title}
-                className="max-h-[65vh] w-full object-contain"
-              />
-            </div>
+            <ArchivalPhotoFrame
+              src={lightbox.url}
+              alt={lightbox.title}
+              plateCode={lightbox.category.toUpperCase()}
+              aspectClass="aspect-[16/10]"
+            />
           )}
         </DialogContent>
       </Dialog>

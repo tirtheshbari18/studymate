@@ -2,20 +2,17 @@
 
 import React, { useState } from "react";
 import {
-  Calendar,
   CheckCircle2,
   ChevronDown,
   Download,
-  FileCheck2,
-  GraduationCap,
   Mail,
+  MapPin,
   Phone,
   Send,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { DemoNoticeBanner } from "@/components/ui/state-blocks";
 import type { Course, WebsiteSettings } from "@/types";
@@ -30,12 +27,11 @@ export function AdmissionsClient({
   const adm = settings.admissions_config;
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Enquiry Form State
   const [studentName, setStudentName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [courseInterest, setCourseInterest] = useState(
-    courses[0]?.name || "B.E. / B.Tech — Computer Engineering (Demo)"
+    courses[0]?.name || "B.E. Computer Engineering"
   );
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -73,301 +69,279 @@ export function AdmissionsClient({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-10">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-10">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#dfdcd5] dark:border-[#252e3d] pb-6">
         <div className="space-y-2 max-w-3xl">
-          <Badge variant="gold">Admissions • Kasturi College of Engineering</Badge>
-          <h1 className="font-serif-display text-3xl font-bold text-[#0b1f3a] dark:text-white sm:text-4xl">
+          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b1c24] dark:text-[#ef9a9f]">
+            Terna Engineering College • DTE Code 03190 • Nerul, Navi Mumbai
+          </div>
+          <h1 className="font-serif-display text-3xl font-bold text-[#0f2544] dark:text-white sm:text-4xl">
             Admissions Information &amp; Enquiry Portal
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#374151] dark:text-[#cbd5e1] leading-relaxed">
             {adm.overview}
           </p>
         </div>
-        <Button asChild>
+        <Button asChild variant="outline">
           <a href="/api/pdf?type=admissions" download>
             <Download className="h-4 w-4" />
-            Download Admissions Guide PDF
+            Admissions Brochure PDF
           </a>
         </Button>
-      </div>
+      </header>
 
       <DemoNoticeBanner />
 
-      <div className="grid gap-8 lg:grid-cols-12 items-start">
-        {/* Left Info Sections */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Available Courses */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <GraduationCap className="h-5 w-5 text-[#c89b3c]" />
-                Available Courses (Configurable)
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+      <div className="grid gap-10 lg:grid-cols-12 items-start">
+        {/* Left Information Hierarchy */}
+        <div className="lg:col-span-7 space-y-8">
+          <section className="space-y-3">
+            <h2 className="font-serif-display text-xl font-bold text-[#0f2544] dark:text-white">
+              Degree Programs &amp; Academic Streams
+            </h2>
+            <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#141a23] divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
               {courses.map((c) => (
-                <div
-                  key={c.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-1"
-                >
+                <div key={c.id} className="p-4 space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#0b1f3a] dark:text-white">{c.name}</h3>
-                    <Badge variant="navy">{c.duration_years} Years</Badge>
+                    <h3 className="text-sm font-bold text-[#0f2544] dark:text-white">{c.name}</h3>
+                    <Badge variant="navy" className="font-mono">{c.duration_years} Years</Badge>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">{c.description}</p>
-                  <p className="text-[11px] text-slate-500">
-                    <strong>Intake:</strong> {c.intake_placeholder} •{" "}
-                    <strong>Eligibility:</strong> {c.eligibility_summary}
+                  <p className="text-xs text-[#374151] dark:text-[#cbd5e1]">{c.description}</p>
+                  <p className="text-[11px] font-mono text-[#6b7280]">
+                    {c.intake_placeholder} • {c.eligibility_summary}
                   </p>
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          {/* Eligibility & Fee Information */}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Card>
-              <CardContent className="p-5 space-y-2">
-                <h2 className="text-sm font-bold text-[#0b1f3a] dark:text-white">
-                  Eligibility Criteria (Editable)
-                </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {adm.eligibility}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5 space-y-2">
-                <h2 className="text-sm font-bold text-[#0b1f3a] dark:text-white">
-                  Fee Information (Placeholder)
-                </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {adm.fee_information}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Procedure & Required Documents */}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Card>
-              <CardContent className="p-5 space-y-3">
-                <h2 className="flex items-center gap-2 text-sm font-bold text-[#0b1f3a] dark:text-white">
-                  <FileCheck2 className="h-4 w-4 text-[#c89b3c]" />
-                  Admission Procedure
-                </h2>
-                <ol className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  {adm.procedure_steps.map((step) => (
-                    <li key={step} className="flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-5 space-y-3">
-                <h2 className="text-sm font-bold text-[#0b1f3a] dark:text-white">
-                  Required Documents Checklist
-                </h2>
-                <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  {adm.required_documents.map((doc) => (
-                    <li key={doc} className="flex items-start gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#c89b3c] shrink-0" />
-                      <span>{doc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Important Dates */}
-          <Card>
-            <CardContent className="p-5 space-y-3">
-              <h2 className="flex items-center gap-2 text-base font-bold text-[#0b1f3a] dark:text-white">
-                <Calendar className="h-4 w-4 text-[#c89b3c]" />
-                Important Dates (Configurable Placeholders)
+          <section className="grid gap-6 sm:grid-cols-2 border-y border-[#dfdcd5] dark:border-[#252e3d] py-6">
+            <div className="space-y-2">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#9b1c24] dark:text-[#ef9a9f]">
+                CAP &amp; Entrance Eligibility
               </h2>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-                {adm.important_dates.map((item) => (
-                  <div key={item.event} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      {item.event}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-500">{item.date_placeholder}</span>
-                      <Badge variant="warning">{item.status}</Badge>
+              <p className="text-xs sm:text-sm text-[#374151] dark:text-[#cbd5e1] leading-relaxed">
+                {adm.eligibility}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0f2544] dark:text-[#cbd5e1]">
+                Fee Regulation Policy
+              </h2>
+              <p className="text-xs sm:text-sm text-[#374151] dark:text-[#cbd5e1] leading-relaxed">
+                {adm.fee_information}
+              </p>
+            </div>
+          </section>
+
+          <section className="grid gap-6 sm:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="font-serif-display text-lg font-bold text-[#0f2544] dark:text-white">
+                Admission Procedure
+              </h2>
+              <ol className="space-y-2.5 text-xs sm:text-sm text-[#374151] dark:text-[#cbd5e1]">
+                {adm.procedure_steps.map((step) => (
+                  <li key={step} className="flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#9b1c24] dark:text-[#d94e56] shrink-0 mt-0.5" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="font-serif-display text-lg font-bold text-[#0f2544] dark:text-white">
+                Required Documents Checklist
+              </h2>
+              <ul className="space-y-2 text-xs sm:text-sm text-[#374151] dark:text-[#cbd5e1] divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
+                {adm.required_documents.map((doc) => (
+                  <li key={doc} className="pt-2 first:pt-0">
+                    {doc}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-serif-display text-lg font-bold text-[#0f2544] dark:text-white">
+              Admission Schedule &amp; Dates
+            </h2>
+            <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#141a23] divide-y divide-[#ece9e2] dark:divide-[#252e3d] text-xs">
+              {adm.important_dates.map((item) => (
+                <div key={item.event} className="p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#0f2544] dark:text-white">
+                    {item.event}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[#6b7280]">{item.date_placeholder}</span>
+                    <Badge variant="default">{item.status}</Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-serif-display text-lg font-bold text-[#0f2544] dark:text-white">
+              Frequently Asked Questions
+            </h2>
+            <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#141a23] divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
+              {adm.faqs.map((faq, idx) => (
+                <div key={faq.question}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                    className="flex w-full items-center justify-between p-4 text-left text-xs sm:text-sm font-semibold text-[#0f2544] dark:text-white cursor-pointer"
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform ${
+                        openFaq === idx ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {openFaq === idx && (
+                    <div className="px-4 pb-4 text-xs sm:text-sm text-[#4b5563] dark:text-[#9aa4b2] leading-relaxed">
+                      {faq.answer}
                     </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
 
-          {/* FAQs */}
-          <Card>
-            <CardContent className="p-5 space-y-3">
-              <h2 className="text-base font-bold text-[#0b1f3a] dark:text-white">
-                Admissions FAQs
+        {/* Right Sticky Admissions Enquiry Form */}
+        <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-28">
+          <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] border-t-[3px] border-t-[#9b1c24] bg-white dark:bg-[#141a23] p-6 space-y-4">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-[#9b1c24] dark:text-[#ef9a9f] font-bold">
+                Admissions Enquiry Form
+              </div>
+              <h2 className="font-serif-display text-xl font-bold text-[#0f2544] dark:text-white mt-0.5">
+                Request Admissions Guidance
               </h2>
-              <div className="space-y-2">
-                {adm.faqs.map((faq, idx) => (
-                  <div
-                    key={faq.question}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                      className="flex w-full items-center justify-between p-3.5 text-left text-xs font-bold text-[#0b1f3a] dark:text-white cursor-pointer"
-                    >
-                      <span>{faq.question}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 transition-transform ${openFaq === idx ? "rotate-180" : ""}`}
-                      />
-                    </button>
-                    {openFaq === idx && (
-                      <div className="px-3.5 pb-3.5 text-xs text-slate-600 dark:text-slate-300">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                ))}
+            </div>
+
+            {submittedSuccess && (
+              <div className="rounded-[4px] border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 p-3 text-xs text-emerald-900 dark:text-emerald-200">
+                Enquiry saved! Authorized Terna Engineering College admissions staff can review it in the Administration Console.
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            )}
 
-        {/* Right Sticky Enquiry Form & Admissions Contact */}
-        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-28">
-          <Card className="border-t-4 border-t-[#c89b3c] shadow-md">
-            <CardHeader>
-              <Badge variant="gold" className="w-fit">Online Admissions Enquiry</Badge>
-              <CardTitle className="text-xl text-[#0b1f3a] dark:text-white">
-                Submit Admissions Enquiry
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {submittedSuccess && (
-                <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 p-3 text-xs text-emerald-800 dark:text-emerald-200">
-                  Enquiry saved! Authorized Kasturi College of Engineering admissions staff can
-                  review it in the Administration Dashboard.
-                </div>
-              )}
+            <form onSubmit={handleEnquiry} className="space-y-3.5">
+              <div className="space-y-1">
+                <label htmlFor="adm-name" className="text-xs font-semibold">
+                  Student Name
+                </label>
+                <Input
+                  id="adm-name"
+                  required
+                  minLength={2}
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="Enter student full name"
+                />
+              </div>
 
-              <form onSubmit={handleEnquiry} className="space-y-3.5">
-                <div className="space-y-1">
-                  <label htmlFor="adm-name" className="text-xs font-semibold">
-                    Student Name
-                  </label>
-                  <Input
-                    id="adm-name"
-                    required
-                    minLength={2}
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    placeholder="Enter student full name"
-                  />
-                </div>
+              <div className="space-y-1">
+                <label htmlFor="adm-email" className="text-xs font-semibold">
+                  Email Address
+                </label>
+                <Input
+                  id="adm-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="applicant@example.com"
+                />
+              </div>
 
-                <div className="space-y-1">
-                  <label htmlFor="adm-email" className="text-xs font-semibold">
-                    Email Address
-                  </label>
-                  <Input
-                    id="adm-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@example.com"
-                  />
-                </div>
+              <div className="space-y-1">
+                <label htmlFor="adm-phone" className="text-xs font-semibold">
+                  Phone Number
+                </label>
+                <Input
+                  id="adm-phone"
+                  type="tel"
+                  required
+                  minLength={7}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+91 98765 43210"
+                />
+              </div>
 
-                <div className="space-y-1">
-                  <label htmlFor="adm-phone" className="text-xs font-semibold">
-                    Phone Number
-                  </label>
-                  <Input
-                    id="adm-phone"
-                    required
-                    minLength={7}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor="adm-course" className="text-xs font-semibold">
-                    Course / Program of Interest
-                  </label>
-                  <Select
-                    id="adm-course"
-                    value={courseInterest}
-                    onChange={(e) => setCourseInterest(e.target.value)}
-                  >
-                    {courses.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                    <option value="B.E. / B.Tech — Computer Engineering (Demo)">
-                      B.E. / B.Tech — Computer Engineering (Demo)
+              <div className="space-y-1">
+                <label htmlFor="adm-course" className="text-xs font-semibold">
+                  Program of Interest
+                </label>
+                <Select
+                  id="adm-course"
+                  value={courseInterest}
+                  onChange={(e) => setCourseInterest(e.target.value)}
+                >
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
                     </option>
-                    <option value="B.E. / B.Tech — Mechanical Engineering (Demo)">
-                      B.E. / B.Tech — Mechanical Engineering (Demo)
-                    </option>
-                    <option value="B.E. / B.Tech — Civil Engineering (Demo)">
-                      B.E. / B.Tech — Civil Engineering (Demo)
-                    </option>
-                  </Select>
-                </div>
+                  ))}
+                  <option value="B.E. Computer Engineering">B.E. Computer Engineering</option>
+                  <option value="B.E. Information Technology">B.E. Information Technology</option>
+                  <option value="B.E. Artificial Intelligence & Data Science">
+                    B.E. Artificial Intelligence &amp; Data Science
+                  </option>
+                  <option value="B.E. Electronics & Telecommunication Engineering">
+                    B.E. Electronics &amp; Telecommunication Engineering
+                  </option>
+                  <option value="B.E. Mechanical Engineering">B.E. Mechanical Engineering</option>
+                  <option value="B.E. Civil Engineering">B.E. Civil Engineering</option>
+                  <option value="B.E. Mechatronics Engineering">B.E. Mechatronics Engineering</option>
+                </Select>
+              </div>
 
-                <div className="space-y-1">
-                  <label htmlFor="adm-msg" className="text-xs font-semibold">
-                    Message / Query
-                  </label>
-                  <Textarea
-                    id="adm-msg"
-                    required
-                    minLength={5}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Ask about eligibility, counselling schedule, or campus visit..."
-                  />
-                </div>
+              <div className="space-y-1">
+                <label htmlFor="adm-msg" className="text-xs font-semibold">
+                  Enquiry Message
+                </label>
+                <Textarea
+                  id="adm-msg"
+                  required
+                  minLength={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Ask about MHT-CET / JEE CAP rounds, eligibility, or documents..."
+                />
+              </div>
 
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  <Send className="h-4 w-4" />
-                  {submitting ? "Submitting Enquiry..." : "Submit Admissions Enquiry"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+              <Button type="submit" className="w-full" disabled={submitting}>
+                <Send className="h-4 w-4" />
+                {submitting ? "Submitting Enquiry..." : "Submit Admissions Enquiry"}
+              </Button>
+            </form>
+          </div>
 
-          <Card>
-            <CardContent className="p-5 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-              <h3 className="text-sm font-bold text-[#0b1f3a] dark:text-white">
-                Admissions Helpdesk (Placeholders)
-              </h3>
-              <p className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-[#c89b3c]" />
-                {settings.admissions_email}
-              </p>
-              <p className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-[#c89b3c]" />
-                {settings.contact_phone}
-              </p>
-              <p className="text-[11px] text-slate-500">{settings.office_hours}</p>
-            </CardContent>
-          </Card>
-        </div>
+          <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-[#faf9f6] dark:bg-[#141a23] p-5 space-y-2.5 text-xs text-[#374151] dark:text-[#cbd5e1]">
+            <h3 className="font-serif-display text-sm font-bold text-[#0f2544] dark:text-white">
+              Admissions Office — Nerul Campus
+            </h3>
+            <p className="flex items-start gap-2">
+              <MapPin className="h-3.5 w-3.5 text-[#9b1c24] shrink-0 mt-0.5" />
+              <span>{settings.contact_address}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Mail className="h-3.5 w-3.5 text-[#9b1c24] shrink-0" />
+              <span>{settings.admissions_email}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Phone className="h-3.5 w-3.5 text-[#9b1c24] shrink-0" />
+              <span>{settings.contact_phone}</span>
+            </p>
+            <p className="text-[11px] font-mono text-[#6b7280]">{settings.office_hours}</p>
+          </div>
+        </aside>
       </div>
     </div>
   );

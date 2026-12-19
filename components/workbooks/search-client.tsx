@@ -78,7 +78,7 @@ export function SearchClient({ departments }: { departments: Department[] }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const saved = window.localStorage.getItem("kce_recent_searches");
+        const saved = window.localStorage.getItem("tec_recent_searches");
         if (saved) setRecentHistory(JSON.parse(saved));
       } catch {
         // ignore
@@ -127,7 +127,7 @@ export function SearchClient({ departments }: { departments: Department[] }) {
       const next = [clean, ...recentHistory.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
       setRecentHistory(next);
       try {
-        window.localStorage.setItem("kce_recent_searches", JSON.stringify(next));
+        window.localStorage.setItem("tec_recent_searches", JSON.stringify(next));
       } catch {
         // ignore
       }

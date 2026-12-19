@@ -53,8 +53,8 @@ export interface UIStrings {
 
 export const translations: Record<LanguageCode, UIStrings> = {
   en: {
-    appName: "Kasturi College of Engineering",
-    tagline: "Engineering Education, Structured Learning & Campus Innovation",
+    appName: "Terna Engineering College",
+    tagline: "Autonomous Institute • Nerul, Navi Mumbai • Est. 1991",
     nav: {
       home: "Home",
       about: "About",
@@ -74,9 +74,9 @@ export const translations: Record<LanguageCode, UIStrings> = {
       adminPanel: "Admin Dashboard",
     },
     hero: {
-      heading: "Welcome to Kasturi College of Engineering",
+      heading: "Terna Engineering College",
       description:
-        "Explore engineering programs, department laboratories, structured study resources, student and faculty portals, and campus updates in one unified academic platform.",
+        "Established 1991 in Nerul, Navi Mumbai under Terna Public Charitable Trust — explore academic departments, admissions, study resources, and student/faculty portals.",
       searchPlaceholder: "Search departments, courses, subjects, questions, faculty, notices, or resources...",
       academicsCta: "Explore Academics",
       admissionsCta: "Admissions Information",
@@ -109,7 +109,7 @@ export const translations: Record<LanguageCode, UIStrings> = {
     },
   },
   hi: {
-    appName: "Kasturi College of Engineering",
+    appName: "Terna Engineering College",
     tagline: "इंजीनियरिंग शिक्षा, संरचित अध्ययन और परिसर नवाचार",
     nav: {
       home: "होम",
@@ -130,7 +130,7 @@ export const translations: Record<LanguageCode, UIStrings> = {
       adminPanel: "प्रशासन डैशबोर्ड",
     },
     hero: {
-      heading: "Welcome to Kasturi College of Engineering",
+      heading: "Terna Engineering College",
       description:
         "इंजीनियरिंग पाठ्यक्रम, विभाग प्रयोगशालाएं, संरचित अध्ययन सामग्री, छात्र और संकाय पोर्टल, तथा परिसर सूचनाएं एक ही स्थान पर देखें।",
       searchPlaceholder: "विभाग, पाठ्यक्रम, विषय, प्रश्न, संकाय, सूचना या संसाधन खोजें...",
@@ -165,7 +165,7 @@ export const translations: Record<LanguageCode, UIStrings> = {
     },
   },
   mr: {
-    appName: "Kasturi College of Engineering",
+    appName: "Terna Engineering College",
     tagline: "अभियांत्रिकी शिक्षण, संरचित अभ्यास आणि कॅम्पस नवोपक्रम",
     nav: {
       home: "मुख्यपृष्ठ",
@@ -186,7 +186,7 @@ export const translations: Record<LanguageCode, UIStrings> = {
       adminPanel: "प्रशासन डॅशबोर्ड",
     },
     hero: {
-      heading: "Welcome to Kasturi College of Engineering",
+      heading: "Terna Engineering College",
       description:
         "अभियांत्रिकी अभ्यासक्रम, विभाग प्रयोगशाळा, संरचित अभ्यास साहित्य, विद्यार्थी व प्राध्यापक पोर्टल आणि महाविद्यालयीन सूचना एकाच ठिकाणी पहा.",
       searchPlaceholder: "विभाग, अभ्यासक्रम, विषय, प्रश्न, प्राध्यापक किंवा सूचना शोधा...",

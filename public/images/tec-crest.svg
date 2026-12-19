@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Terna Engineering College Monogram">
+  <rect x="4" y="4" width="72" height="72" rx="4" fill="#0F2544"/>
+  <rect x="8" y="8" width="64" height="64" rx="2" stroke="#FAF9F6" stroke-opacity="0.25" stroke-width="1"/>
+  <path d="M16 18H64" stroke="#9B1C24" stroke-width="3"/>
+  <text x="40" y="47" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#FAF9F6" letter-spacing="1.5">TEC</text>
+  <text x="40" y="61" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#D5D0C7" letter-spacing="1.2">NERUL • 1991</text>
+</svg>

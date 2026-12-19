@@ -5,7 +5,7 @@ import { getDataMode } from "@/lib/database/mode";
 import { createSupabaseServerClient } from "@/lib/database/supabase-client";
 import type { UserProfile, UserRole } from "@/types";
 
-export const SESSION_COOKIE_NAME = "kce_session";
+export const SESSION_COOKIE_NAME = "tec_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export async function getCurrentUser(): Promise<UserProfile | null> {

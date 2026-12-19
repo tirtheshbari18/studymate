@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
       {
         enquiry,
         message:
-          "Your admissions enquiry has been recorded for Kasturi College of Engineering. Our team will follow up.",
+          "Your admissions enquiry has been recorded for Terna Engineering College, Nerul. Our admissions team will follow up.",
       },
       { status: 201 }
     );

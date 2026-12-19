@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
           qualification: "Editable Qualification Placeholder",
           experience: "Editable Experience Placeholder",
           email,
-          photo_url: "/images/faculty-placeholder.svg",
+          photo_url: "",
           areas_of_expertise: [],
           subject_ids: [],
           can_approve: false,
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
         db.students.push({
           id: `stu-${Date.now()}`,
           user_id: newUserId,
-          enrollment_number: input.roll_number || `KCE-DEMO-${Date.now().toString().slice(-5)}`,
+          enrollment_number: input.roll_number || `TEC-DEMO-${Date.now().toString().slice(-5)}`,
           course_id: newProfile.course_id,
           branch_id: newProfile.branch_id,
           semester_id: newProfile.semester_id,
@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
         id: `notif-${Date.now()}`,
         user_id: newUserId,
         type: "account",
-        title: "Welcome to Kasturi College of Engineering Portal!",
+        title: "Welcome to Terna Engineering College Portal",
         message:
           input.role === "faculty"
             ? "Your faculty portal account is active. An administrator can assign authorized subjects and permissions."

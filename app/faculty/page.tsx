@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Faculty Directory",
   description:
-    "Searchable faculty and staff directory by department and areas of expertise at Kasturi College of Engineering.",
+    "Searchable faculty and academic staff directory by department and areas of expertise at Terna Engineering College, Nerul, Navi Mumbai.",
 };
 
 export default async function FacultyPage({

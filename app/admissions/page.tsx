@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Admissions",
   description:
-    "Admissions overview, configurable courses, eligibility checklist, dates placeholder, FAQs, and enquiry form for Kasturi College of Engineering.",
+    "Admissions overview, CAP eligibility, document checklist, admission enquiry form, and DTE Code 03190 guidance for Terna Engineering College, Nerul, Navi Mumbai.",
 };
 
 export default function AdmissionsPage() {

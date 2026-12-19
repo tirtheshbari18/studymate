@@ -90,24 +90,24 @@ export async function downloadVisualWorkbookPdf(opts: {
   });
 
   // Cover page
-  doc.setFillColor(11, 31, 58);
+  doc.setFillColor(15, 37, 68);
   doc.rect(0, 0, pageWidth, 64, "F");
-  doc.setFillColor(200, 155, 60);
+  doc.setFillColor(155, 28, 36);
   doc.rect(0, 61, pageWidth, 3, "F");
 
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("KASTURI COLLEGE OF ENGINEERING", margin, 26);
+  doc.setFontSize(17);
+  doc.text("TERNA ENGINEERING COLLEGE, NERUL, NAVI MUMBAI", margin, 26);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
-  doc.text("Academic Study Resource & Question Bank Workbook", margin, 36);
+  doc.setFontSize(10);
+  doc.text("Autonomous Institution • Affiliated to University of Mumbai • DTE Code 03190", margin, 36);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.setTextColor(229, 190, 103);
+  doc.setFontSize(9);
+  doc.setTextColor(245, 200, 202);
   doc.text("STRUCTURED STUDY MATERIAL (DEMONSTRATION SAMPLE)", margin, 48);
 
-  doc.setTextColor(11, 31, 58);
+  doc.setTextColor(15, 37, 68);
   doc.setFontSize(18);
   const titleLines = doc.splitTextToSize(cleanPdfText(opts.title), usableWidth);
   doc.text(titleLines, margin, 86);
@@ -125,8 +125,8 @@ export async function downloadVisualWorkbookPdf(opts: {
   doc.setFontSize(10);
   doc.setTextColor(11, 31, 58);
   const metaPairs = [
-    ["Institution:", "Kasturi College of Engineering"],
-    ["Department:", first?.department?.name || "Engineering (Demo)"],
+    ["Institution:", "Terna Engineering College, Nerul, Navi Mumbai"],
+    ["Department:", first?.department?.name || "Engineering Department"],
     ["Subject:", first ? `${first.subject.title} (${first.subject.code})` : "Multiple Subjects"],
     ["Semester:", first?.semester?.name || "All Semesters"],
     ["Questions Included:", `${opts.items.length}  |  Generated: ${dateStr}`],
@@ -148,7 +148,7 @@ export async function downloadVisualWorkbookPdf(opts: {
   doc.text("Demonstration Notice", margin + 4, pageHeight - 36);
   doc.setFont("helvetica", "normal");
   doc.text(
-    "Kasturi College of Engineering illustrative study material. Sample answers are not official examination directives.",
+    "Terna Engineering College study resource workbook. Sample answers illustrate structure and are not official university examination solutions.",
     margin + 4,
     pageHeight - 30,
     { maxWidth: usableWidth - 8 }
@@ -302,8 +302,8 @@ export async function downloadVisualWorkbookPdf(opts: {
       doc.line(margin, 15, pageWidth - margin, 15);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.5);
-      doc.setTextColor(11, 31, 58);
-      doc.text("Kasturi College of Engineering", margin, 12);
+      doc.setTextColor(15, 37, 68);
+      doc.text("Terna Engineering College, Nerul", margin, 12);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 116, 139);
       doc.text(cleanPdfText(opts.title).slice(0, 52), pageWidth - margin, 12, { align: "right" });
@@ -313,7 +313,7 @@ export async function downloadVisualWorkbookPdf(opts: {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(100, 116, 139);
-    doc.text("Kasturi College of Engineering • Study Resource Workbook (Demo)", margin, pageHeight - 9);
+    doc.text("Terna Engineering College, Nerul • Study Resource Workbook (Demo)", margin, pageHeight - 9);
     doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, pageHeight - 9, { align: "right" });
   }
 
@@ -322,6 +322,6 @@ export async function downloadVisualWorkbookPdf(opts: {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
-      .slice(0, 60) || "kasturi-college-workbook";
+      .slice(0, 60) || "terna-engineering-workbook";
   doc.save(`${safeName}.pdf`);
 }

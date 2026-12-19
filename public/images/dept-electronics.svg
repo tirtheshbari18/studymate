@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
-  <rect width="640" height="360" rx="16" fill="#0b1f3a"/>
-  <rect x="24" y="24" width="592" height="312" rx="12" fill="#122d52" stroke="#c89b3c" stroke-opacity="0.45"/>
-  <rect x="240" y="105" width="160" height="130" rx="14" fill="#071529" stroke="#e5be67" stroke-width="4"/>
-  <path d="M200 140 H240 M200 170 H240 M200 200 H240 M400 140 H440 M400 170 H440 M400 200 H440" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/>
-  <path d="M275 170 L302 170 L314 142 L330 198 L344 170 L365 170" stroke="#e5be67" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="320" y="315" text-anchor="middle" fill="#e5be67" font-family="system-ui, sans-serif" font-weight="bold" font-size="16">ELECTRONICS ENGINEERING (DEMO)</text>
-</svg>

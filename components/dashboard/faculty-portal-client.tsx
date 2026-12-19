@@ -376,7 +376,7 @@ export function FacultyPortalClient({
 
   return (
     <PortalShell
-      title="Faculty Portal — Kasturi College of Engineering"
+      title="Faculty Portal — Terna Engineering College"
       subtitle={`Signed in as ${user.full_name} • Server-enforced subject & notice permissions`}
     >
       <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">

@@ -155,10 +155,10 @@ export function BrowseClient({ hierarchy }: { hierarchy: HierarchyData }) {
   const handleDownloadFilteredPdf = async () => {
     if (results.length === 0) return;
     await downloadVisualWorkbookPdf({
-      title: "Kasturi College of Engineering — Filtered Question Bank",
+      title: "Terna Engineering College, Nerul — Filtered Question Bank",
       subtitle: `${results.length} filtered structured study answers`,
       items: results,
-      filename: "kasturi-college-filtered-workbook",
+      filename: "terna-engineering-filtered-workbook",
     });
     toast.success("Downloaded filtered A4 PDF workbook.");
   };

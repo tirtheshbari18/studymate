@@ -160,7 +160,7 @@ export function StudentDashboardClient({
       if (!active) return;
       void loadAll();
       try {
-        const saved = window.localStorage.getItem("kce_recent_searches");
+        const saved = window.localStorage.getItem("tec_recent_searches");
         if (saved) setRecentSearches(JSON.parse(saved));
       } catch {
         // ignore
@@ -344,16 +344,16 @@ export function StudentDashboardClient({
   return (
     <PortalShell
       title={`Welcome back, ${user.full_name}`}
-      subtitle={`Kasturi College of Engineering Student Portal • ${userDept?.short_name || "Engineering"} • ${userCourse?.short_name || "B.E."} • ${userSem?.name || "Semester 1"}`}
+      subtitle={`Terna Engineering College Student Portal • ${userDept?.short_name || "Engineering"} • ${userCourse?.short_name || "B.E."} • ${userSem?.name || "Semester 1"}`}
     >
       {/* Academic Profile Strip */}
-      <div className="rounded-2xl border border-[#c89b3c]/40 bg-[#0b1f3a] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-[4px] border border-[#9b1c24]/40 bg-[#0f2544] text-white p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5 text-xs">
-          <div className="text-[#e5be67] font-bold uppercase tracking-wider">
+          <div className="text-[#f2c8c9] font-mono text-[10px] font-bold uppercase tracking-wider">
             Student Academic Profile
           </div>
           <div>
-            <strong>Roll/ID:</strong> {user.roll_number || "KCE-DEMO-101"} •{" "}
+            <strong>Roll/ID:</strong> {user.roll_number || "TEC-DEMO-101"} •{" "}
             <strong>Department:</strong> {userDept?.name || "Not Assigned"} •{" "}
             <strong>Semester:</strong> {userSem?.name || "Not Assigned"}
           </div>
@@ -936,7 +936,7 @@ export function StudentDashboardClient({
                     <Input
                       value={rollNumber}
                       onChange={(e) => setRollNumber(e.target.value)}
-                      placeholder="KCE-2026-101"
+                      placeholder="TEC-2026-101"
                     />
                   </div>
                 </div>

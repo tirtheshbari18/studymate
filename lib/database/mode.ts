@@ -7,7 +7,7 @@ export function isSupabaseConfigured(): boolean {
 }
 
 export function getDataMode(): AppDataMode {
-  const override = process.env.KCE_DATA_MODE?.trim().toLowerCase();
+  const override = (process.env.TEC_DATA_MODE || process.env.KCE_DATA_MODE)?.trim().toLowerCase();
   if (override === "demo") return "demo";
   if (override === "supabase" && isSupabaseConfigured()) return "supabase";
   return isSupabaseConfigured() ? "supabase" : "demo";

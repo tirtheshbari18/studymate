@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        message: "Your message has been received by Kasturi College of Engineering administration.",
+        message: "Your message has been received by Terna Engineering College administration.",
       },
       { status: 201 }
     );

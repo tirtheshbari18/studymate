@@ -27,7 +27,7 @@ import {
 } from "@/lib/validation/schemas";
 import { createInitialDemoData } from "@/supabase/seed/demo-data";
 
-describe("Kasturi College of Engineering Utilities & Branding", () => {
+describe("Terna Engineering College Utilities & Identity", () => {
   it("slugifies titles cleanly", () => {
     expect(slugify("Lami's Theorem & Equilibrium (10 Marks)")).toBe(
       "lamis-theorem-equilibrium-10-marks"
@@ -46,14 +46,16 @@ describe("Kasturi College of Engineering Utilities & Branding", () => {
     expect(escapeHtml(`<script>alert("x")</script>`)).toBe(
       "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"
     );
-    expect(getInitials("Kasturi College")).toBe("KC");
-    expect(getInitials("Aarav Sharma")).toBe("AS");
+    expect(getInitials("Terna Engineering")).toBe("TE");
+    expect(getInitials("Deven Shah")).toBe("DS");
   });
 
-  it("seeds strict Kasturi College of Engineering branding with editable placeholders", () => {
+  it("seeds verified Terna Engineering College identity and neutral media slots", () => {
     const db = createInitialDemoData(hashPassword);
-    expect(db.website_settings.college_name).toBe("Kasturi College of Engineering");
-    expect(db.website_settings.hero_heading).toContain("Kasturi College of Engineering");
+    expect(db.website_settings.college_name).toBe("Terna Engineering College");
+    expect(db.website_settings.contact_address).toContain("Nerul");
+    expect(db.website_settings.admissions_email).toBe("admission@ternaengg.ac.in");
+    expect(db.website_settings.hero_image_url).toBe("");
     expect(db.faculty.some((f) => f.display_name.includes("Placeholder"))).toBe(true);
     expect(db.questions.some((q) => !q.is_faculty_reviewed)).toBe(true);
   });
@@ -64,7 +66,7 @@ describe("Validation Schemas & Security Guards", () => {
     expect(loginSchema.safeParse({ email: "bad", password: "123" }).success).toBe(false);
     expect(
       loginSchema.safeParse({
-        email: "student@kasturicollege.demo",
+        email: "student@ternaengg.demo",
         password: "Student@123",
       }).success
     ).toBe(true);
@@ -96,8 +98,8 @@ describe("Validation Schemas & Security Guards", () => {
         student_name: "Rohan Deshmukh",
         email: "rohan@example.com",
         phone: "+91 9876543210",
-        course_interest: "Computer Engineering (B.E. / B.Tech Demo)",
-        message: "Please share admission schedule and required document checklist.",
+        course_interest: "B.E. Computer Engineering",
+        message: "Please share MHT-CET CAP reporting instructions.",
       }).success
     ).toBe(true);
   });
@@ -107,7 +109,7 @@ describe("Validation Schemas & Security Guards", () => {
       feedbackSchema.safeParse({
         submitter_role: "student",
         name: "Ananya Joshi",
-        email: "ananya@kasturicollege.demo",
+        email: "ananya@ternaengg.demo",
         category: "Academic",
         rating: 5,
         message: "Chapter-wise structured answers and KaTeX formulas are very clear.",
@@ -223,13 +225,13 @@ describe("Question Bank & 9-Entity Global Search Engine", () => {
 describe("A4 PDF Workbook & Institutional Document Generator", () => {
   const db = createInitialDemoData(hashPassword);
 
-  it("generates a non-empty valid A4 PDF workbook with Kasturi College branding", () => {
+  it("generates a non-empty valid A4 PDF workbook with Terna Engineering College branding", () => {
     const detail = hydrateQuestionDetails(db, "q-mech-beam-10");
     expect(detail).not.toBeNull();
     const buf = generateWorkbookPdfBuffer({
       title: "Engineering Mechanics Test Workbook",
       subtitle: "10-Mark Answer Sample",
-      institutionName: "Kasturi College of Engineering",
+      institutionName: "Terna Engineering College, Nerul",
       subjectName: "Engineering Mechanics",
       semesterOrStandard: "Semester 1",
       items: [detail!],
@@ -243,13 +245,13 @@ describe("A4 PDF Workbook & Institutional Document Generator", () => {
 
   it("generates valid institutional PDF documents for calendars and admissions", () => {
     const buf = generateInstitutionalDocumentPdfBuffer({
-      title: "Kasturi College of Engineering — Admissions Information (DEMO)",
-      subtitle: "Illustrative admissions schedule and checklist placeholder",
+      title: "Terna Engineering College — Admissions Information",
+      subtitle: "DTE Code 03190 & CAP admissions checklist",
       category: "Admissions",
       sections: [
         {
           heading: "Important Notice",
-          lines: ["All schedule and fee fields are editable placeholders configured via Admin."],
+          lines: ["Plot No. 12, Sector-22, Nerul (W), Navi Mumbai 400706."],
         },
       ],
     });
@@ -266,8 +268,8 @@ describe("Vercel Read-Only Serverless Compatibility", () => {
     process.env.VERCEL = "1";
     try {
       const state = readDemoDb();
-      expect(state.website_settings.college_name).toBe("Kasturi College of Engineering");
-      expect(state.departments.length).toBeGreaterThanOrEqual(5);
+      expect(state.website_settings.college_name).toBe("Terna Engineering College");
+      expect(state.departments.length).toBeGreaterThanOrEqual(8);
       expect(state.subjects.length).toBeGreaterThanOrEqual(6);
       expect(state.questions.length).toBeGreaterThan(15);
     } finally {

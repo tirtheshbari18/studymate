@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Bell, FileText, Search } from "lucide-react";
+import { FileText, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { PdfViewerModal } from "@/components/ui/pdf-viewer-modal";
 import { DemoNoticeBanner, EmptyState } from "@/components/ui/state-blocks";
@@ -50,13 +49,15 @@ export function NoticesClient({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
-      <div className="space-y-2">
-        <Badge variant="gold">Notice Board • Kasturi College of Engineering</Badge>
-        <h1 className="font-serif-display text-3xl font-bold text-[#0b1f3a] dark:text-white sm:text-4xl">
+      <div className="border-b border-[#dfdcd5] dark:border-[#252e3d] pb-6 space-y-2">
+        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b1c24] dark:text-[#ef9a9f]">
+          Terna Engineering College • Official Circular Archive
+        </div>
+        <h1 className="font-serif-display text-3xl font-bold text-[#0f2544] dark:text-white sm:text-4xl">
           Notices &amp; Announcements
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Filter circulars by category, department, keyword, or date, and preview attached PDFs.
+        <p className="text-sm text-[#4b5563] dark:text-[#9aa4b2]">
+          Document archive of general, admission, CAP, examination, academic, and department circulars with direct PDF access.
         </p>
       </div>
 
@@ -64,11 +65,11 @@ export function NoticesClient({
 
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-2 relative">
-          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#6b7280]" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search notices and circulars..."
+            placeholder="Search circulars by title or subject..."
             className="pl-9"
           />
         </div>
@@ -86,10 +87,10 @@ export function NoticesClient({
         </Select>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {(
           [
-            ["all", "All Categories"],
+            ["all", "All Circulars"],
             ["general", "General"],
             ["admissions", "Admissions"],
             ["examinations", "Examinations"],
@@ -102,10 +103,10 @@ export function NoticesClient({
             key={k}
             type="button"
             onClick={() => setCategory(k)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`rounded-[3px] px-3 py-1.5 text-xs font-semibold cursor-pointer border transition-colors ${
               category === k
-                ? "bg-[#0b1f3a] text-[#e5be67] dark:bg-blue-600 dark:text-white"
-                : "border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                ? "border-[#0f2544] bg-[#0f2544] text-white dark:border-[#1e4378] dark:bg-[#1e4378]"
+                : "border-[#dfdcd5] dark:border-[#2a3342] bg-white dark:bg-[#141a23] text-[#374151] dark:text-[#cbd5e1] hover:border-[#9b1c24]"
             }`}
           >
             {label}
@@ -116,7 +117,7 @@ export function NoticesClient({
       {filtered.length === 0 ? (
         <EmptyState
           title="No matching notices"
-          description="Try clearing filters or selecting All Categories."
+          description="Try clearing filters or selecting All Circulars."
           actionLabel="Show All Notices"
           onAction={() => {
             setQuery("");
@@ -125,47 +126,64 @@ export function NoticesClient({
           }}
         />
       ) : (
-        <div className="space-y-4">
+        <div className="rounded-[4px] border border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#141a23] divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
           {filtered.map((n) => {
             const dept = departments.find((d) => d.id === n.department_id);
             return (
-              <Card
+              <article
                 key={n.id}
-                className={n.is_important ? "border-l-4 border-l-[#c89b3c]" : ""}
+                className={`p-5 grid gap-4 md:grid-cols-12 md:items-start ${
+                  n.is_important ? "border-l-[3px] border-l-[#9b1c24]" : ""
+                }`}
               >
-                <CardContent className="p-5 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={n.is_important ? "gold" : "navy"} className="capitalize">
-                        <Bell className="h-3 w-3" />
-                        {n.category}
-                      </Badge>
-                      {n.is_important && <Badge variant="warning">Important Notice</Badge>}
-                      {dept && <Badge variant="outline">{dept.short_name}</Badge>}
-                    </div>
-                    <span className="text-xs text-slate-500">
-                      Posted {formatDate(n.created_at)}
-                    </span>
+                <div className="md:col-span-3 space-y-1.5">
+                  <div className="font-mono text-xs font-semibold text-[#0f2544] dark:text-white">
+                    {formatDate(n.created_at)}
                   </div>
-                  <h2 className="text-base font-bold text-[#0b1f3a] dark:text-white">{n.title}</h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {n.content}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
-                    <span>Issued by: {n.author_name || "Administration"}</span>
-                    {n.attachment_url && (
-                      <button
-                        type="button"
-                        onClick={() => setPdfModal({ title: n.title, url: n.attachment_url! })}
-                        className="inline-flex items-center gap-1.5 font-semibold text-blue-700 dark:text-[#e5be67] hover:underline cursor-pointer"
-                      >
-                        <FileText className="h-4 w-4" />
-                        View / Download Attached PDF
-                      </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge variant="default" className="uppercase text-[10px]">
+                      {n.category}
+                    </Badge>
+                    {n.is_important && (
+                      <Badge variant="crimson" className="text-[10px]">
+                        Priority
+                      </Badge>
+                    )}
+                    {dept && (
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {dept.short_name}
+                      </Badge>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                  <div className="text-[11px] text-[#6b7280]">
+                    Issued by: {n.author_name || "Administration"}
+                  </div>
+                </div>
+
+                <div className="md:col-span-7 space-y-1.5">
+                  <h2 className="font-serif-display text-lg font-bold text-[#0f2544] dark:text-white leading-snug">
+                    {n.title}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#374151] dark:text-[#cbd5e1] leading-relaxed">
+                    {n.content}
+                  </p>
+                </div>
+
+                <div className="md:col-span-2 flex md:justify-end">
+                  {n.attachment_url ? (
+                    <button
+                      type="button"
+                      onClick={() => setPdfModal({ title: n.title, url: n.attachment_url! })}
+                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#0f2544] dark:border-[#3b5c8e] px-3 py-2 text-xs font-semibold text-[#0f2544] dark:text-white hover:bg-[#0f2544] hover:text-white dark:hover:bg-[#1e4378] cursor-pointer transition-colors"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Document PDF
+                    </button>
+                  ) : (
+                    <span className="font-mono text-[11px] text-[#6b7280]">Circular Only</span>
+                  )}
+                </div>
+              </article>
             );
           })}
         </div>

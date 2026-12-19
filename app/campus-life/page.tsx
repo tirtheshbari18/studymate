@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Campus Life & Events",
   description:
-    "Technical fests, workshops, seminars, student projects, and campus galleries at Kasturi College of Engineering.",
+    "Technical fests, IEI/IEEE/CSI/ACM student chapters, e-Yantra workshops, student projects, and campus galleries at Terna Engineering College, Nerul, Navi Mumbai.",
 };
 
 export default function CampusLifePage() {

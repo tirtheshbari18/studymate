@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     if (body.kind === "gallery") {
       const title = String(body.title || "").trim();
-      const url = String(body.url || "/images/campus-hero.svg").trim();
+      const url = String(body.url || "").trim();
       if (title.length < 3) {
         return NextResponse.json({ error: "Gallery item title required." }, { status: 400 });
       }

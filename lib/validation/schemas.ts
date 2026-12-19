@@ -270,7 +270,7 @@ export const eventSchema = z.object({
   event_date: z.string().min(4, "Event date is required."),
   time_label: z.string().trim().max(60).default("10:00 AM"),
   location: z.string().trim().min(2).max(160),
-  image_url: z.string().max(600).default("/images/event-techfest.svg"),
+  image_url: z.string().max(600).default(""),
   registration_info: z.string().max(500).default(""),
   registration_enabled: z.boolean().default(true),
 });
@@ -282,7 +282,7 @@ export const departmentSchema = z.object({
   overview: z.string().trim().min(8).max(3000),
   vision: z.string().trim().max(1000).default("Editable Department Vision Placeholder"),
   mission: z.string().trim().max(1500).default("Editable Department Mission Placeholder"),
-  image_url: z.string().max(600).default("/images/dept-computer.svg"),
+  image_url: z.string().max(600).default(""),
   hod_placeholder: z.string().max(160).default("Head of Department (Editable Placeholder)"),
   programs: z.array(z.string()).default(["B.E. / B.Tech (Demo Program)"]),
   facilities: z.array(z.string()).default([]),

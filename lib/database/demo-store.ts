@@ -6,8 +6,8 @@ import { createInitialDemoData, type DemoDatabaseState } from "@/supabase/seed/d
 
 function getDataDir(): string {
   return process.env.VERCEL
-    ? path.join(os.tmpdir(), "kce-data")
-    : path.join(process.cwd(), ".kce-data");
+    ? path.join(os.tmpdir(), "tec-data")
+    : path.join(process.cwd(), ".tec-data");
 }
 
 function getDbFile(): string {

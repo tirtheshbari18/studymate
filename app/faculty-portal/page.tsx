@@ -24,7 +24,7 @@ export default async function FacultyPortalPage() {
       <div className="mx-auto max-w-2xl px-4 py-14">
         <ErrorState
           title="403 — Faculty Access Required"
-          description="Only registered faculty and administrator accounts can access the Kasturi College of Engineering Faculty Portal."
+          description="Only registered faculty and administrator accounts can access the Terna Engineering College Faculty Portal."
         />
       </div>
     );

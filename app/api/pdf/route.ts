@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     if (type === "calendar") {
       const pdfBuf = generateInstitutionalDocumentPdfBuffer({
         title: "Academic Calendar (Demo Placeholder)",
-        subtitle: "Kasturi College of Engineering — Editable Academic Schedule",
+        subtitle: "Terna Engineering College, Nerul — Editable Academic Schedule",
         category: "Academic Calendar",
         sections: db.academic_calendar_events.map((ev) => ({
           heading: `${ev.title} (${ev.term_label})`,
@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="kasturi-college-academic-calendar.pdf"`,
+          "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="terna-engineering-academic-calendar.pdf"`,
           "Cache-Control": "no-store",
         },
       });
@@ -49,8 +49,8 @@ export async function GET(req: NextRequest) {
     if (type === "admissions") {
       const adm = db.website_settings.admissions_config;
       const pdfBuf = generateInstitutionalDocumentPdfBuffer({
-        title: "Admissions Information Brochure (Editable Placeholder)",
-        subtitle: "Kasturi College of Engineering — Configurable Courses, Checklist & Enquiry Guide",
+        title: "Admissions Information Brochure (Configurable)",
+        subtitle: "Terna Engineering College, Nerul — Courses, CAP Pathway & Enquiry Guide",
         category: "Admissions Guide",
         sections: [
           { heading: "Admissions Overview", lines: [adm.overview] },
@@ -64,16 +64,16 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="kasturi-college-admissions-guide.pdf"`,
+          "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="terna-engineering-admissions-guide.pdf"`,
           "Cache-Control": "no-store",
         },
       });
     }
 
     let items: QuestionWithDetails[] = [];
-    let title = "Kasturi College of Engineering Study Workbook";
+    let title = "Terna Engineering College Study Workbook";
     let subtitle = "Structured syllabus-oriented study material (Demo)";
-    let institutionName = "Kasturi College of Engineering";
+    let institutionName = "Terna Engineering College, Nerul, Navi Mumbai";
     let subjectName = "Multi-Subject Selection";
     let semesterOrStandard = "All Semesters";
     let chapterName: string | undefined;
@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
         title = detail.question.title;
         subtitle = `${detail.question.marks}-Mark Structured Study Answer`;
         institutionName = detail.department?.name
-          ? `Kasturi College of Engineering — ${detail.department.name}`
+          ? `Terna Engineering College, Nerul — ${detail.department.name}`
           : institutionName;
         subjectName = `${detail.subject.title} (${detail.subject.code})`;
         semesterOrStandard = detail.semester?.name || semesterOrStandard;
@@ -115,7 +115,7 @@ export async function GET(req: NextRequest) {
             ? db.departments.find((d) => d.id === subject.department_id)
             : null;
           const sem = db.semesters.find((s) => s.id === subject.semester_id);
-          if (dept) institutionName = `Kasturi College of Engineering — ${dept.name}`;
+          if (dept) institutionName = `Terna Engineering College, Nerul — ${dept.name}`;
           semesterOrStandard = sem?.name || semesterOrStandard;
         }
       }
@@ -139,7 +139,7 @@ export async function GET(req: NextRequest) {
           ? db.departments.find((d) => d.id === subject.department_id)
           : null;
         const sem = db.semesters.find((s) => s.id === subject.semester_id);
-        if (dept) institutionName = `Kasturi College of Engineering — ${dept.name}`;
+        if (dept) institutionName = `Terna Engineering College, Nerul — ${dept.name}`;
         semesterOrStandard = sem?.name || semesterOrStandard;
       }
     } else if (type === "collection" && id) {
@@ -167,7 +167,7 @@ export async function GET(req: NextRequest) {
         )
         .map((q) => hydrateQuestionDetails(db, q.id))
         .filter((d): d is QuestionWithDetails => d !== null);
-      title = `Kasturi College of Engineering — ${marksFilter}-Mark Question Bank`;
+      title = `Terna Engineering College, Nerul — ${marksFilter}-Mark Question Bank`;
       subtitle = `All published ${marksFilter}-mark study answers`;
     } else if (type === "custom" && idsParam) {
       const idList = idsParam.split(",").filter(Boolean).slice(0, 40);
@@ -177,7 +177,7 @@ export async function GET(req: NextRequest) {
           (d): d is QuestionWithDetails =>
             d !== null && d.question.verification_status === "PUBLISHED"
         );
-      title = "Kasturi College of Engineering — Selected Questions Workbook";
+      title = "Terna Engineering College, Nerul — Selected Questions Workbook";
       subtitle = `${items.length} selected study answers`;
     }
 
@@ -228,7 +228,7 @@ export async function GET(req: NextRequest) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "")
-        .slice(0, 60) || "kasturi-college-workbook";
+        .slice(0, 60) || "terna-engineering-workbook";
 
     return new NextResponse(Buffer.from(pdfBuffer), {
       status: 200,

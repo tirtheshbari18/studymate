@@ -77,11 +77,11 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-10 sm:px-6">
-      <Card className="w-full border-t-4 border-t-[#0b1f3a]">
+      <Card className="w-full border-t-4 border-t-[#0f2544]">
         <CardHeader>
-          <Badge variant="gold" className="w-fit">Kasturi College of Engineering</Badge>
-          <CardTitle className="text-2xl font-extrabold text-[#0b1f3a] dark:text-white pt-1">
-            Create Portal Account — Kasturi College of Engineering
+          <Badge variant="default" className="w-fit font-mono">Terna Engineering College • Nerul</Badge>
+          <CardTitle className="font-serif-display text-2xl font-bold text-[#0f2544] dark:text-white pt-1">
+            Create Portal Account — Terna Engineering College
           </CardTitle>
           <CardDescription>
             Register for Student Portal access (bookmarks, notes, downloads, timetable) or Faculty
@@ -131,7 +131,7 @@ export default function RegisterPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@kasturicollege.demo"
+                  placeholder="name@ternaengg.demo"
                 />
               </div>
 

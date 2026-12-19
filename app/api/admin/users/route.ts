@@ -72,7 +72,7 @@ export async function PATCH(req: NextRequest) {
             qualification: "Editable Placeholder",
             experience: "Editable Placeholder",
             email: profile.email,
-            photo_url: "/images/faculty-placeholder.svg",
+            photo_url: "",
             areas_of_expertise: [],
             subject_ids: Array.isArray(body.subject_ids) ? body.subject_ids : [],
             can_approve: Boolean(body.can_approve),

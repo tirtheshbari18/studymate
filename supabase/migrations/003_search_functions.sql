@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Kasturi College of Engineering PostgreSQL Schema Migration 003: Search Functions & Triggers
+-- Terna Engineering College PostgreSQL Schema Migration 003: Search Functions & Triggers
 -- ==============================================================================
 
 CREATE OR REPLACE FUNCTION public.update_question_tsv()

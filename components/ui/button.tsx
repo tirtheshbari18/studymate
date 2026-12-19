@@ -4,30 +4,31 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c89b3c] focus-visible:ring-offset-2",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] text-sm font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b1c24] focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "bg-[#0b1f3a] text-white hover:bg-[#143561] dark:bg-blue-600 dark:hover:bg-blue-500 shadow-sm",
-        gold:
-          "bg-[#c89b3c] text-[#0b1f3a] hover:bg-[#b5892d] font-bold shadow-sm",
+          "bg-[#0f2544] text-white hover:bg-[#173660] dark:bg-[#1e4378] dark:hover:bg-[#26528f]",
+        crimson:
+          "bg-[#9b1c24] text-white hover:bg-[#7d151c] dark:bg-[#b52b34] dark:hover:bg-[#9b1c24]",
+        gold: "bg-[#9b1c24] text-white hover:bg-[#7d151c] dark:bg-[#b52b34] dark:hover:bg-[#9b1c24]",
         accent:
-          "bg-blue-700 text-white hover:bg-blue-800 shadow-sm",
+          "bg-[#16325c] text-white hover:bg-[#102647] dark:bg-[#23497f] dark:hover:bg-[#1a3a66]",
         outline:
-          "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800",
+          "border border-[#cfc9be] dark:border-[#2c3748] bg-white dark:bg-[#141a23] text-[#141a24] dark:text-[#eceae4] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533]",
         secondary:
-          "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700",
+          "bg-[#f2efe9] dark:bg-[#1b222e] text-[#141a24] dark:text-[#eceae4] hover:bg-[#e7e2d9] dark:hover:bg-[#242e3d]",
         ghost:
-          "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800",
+          "text-[#1f2937] dark:text-[#d1d5db] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533]",
         destructive:
-          "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+          "bg-red-700 text-white hover:bg-red-800",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-xl px-6 text-base",
-        icon: "h-9 w-9",
+        sm: "h-9 rounded-[4px] px-3 text-xs",
+        lg: "h-11 rounded-[4px] px-6 text-sm tracking-wide",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {

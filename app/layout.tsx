@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Lora, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { AppProviders } from "@/components/providers/app-providers";
@@ -13,8 +13,9 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const lora = Lora({
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
+  weight: ["400", "600", "700"],
   variable: "--font-serif",
   display: "swap",
 });
@@ -27,17 +28,17 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Kasturi College of Engineering — Engineering Education & Academic Portal",
-    template: "%s | Kasturi College of Engineering",
+    default: "Terna Engineering College, Nerul, Navi Mumbai",
+    template: "%s | Terna Engineering College",
   },
   description:
-    "Kasturi College of Engineering institutional portal featuring academic departments, admissions information, study resources, question bank, student portal, faculty portal, and administration dashboard.",
+    "Official-style institutional web platform for Terna Engineering College (Autonomous), Nerul, Navi Mumbai — affiliated to University of Mumbai. Explore departments, admissions, academic regulations, study resources, student portal, and faculty directory.",
   openGraph: {
-    title: "Kasturi College of Engineering",
+    title: "Terna Engineering College — Nerul, Navi Mumbai",
     description:
-      "Academic portal for engineering departments, courses, study resources, notices, campus life, and student/faculty services.",
+      "Established 1991 under Terna Public Charitable Trust. Engineering departments, admissions information, academic notices, and student academic resources.",
     type: "website",
-    siteName: "Kasturi College of Engineering",
+    siteName: "Terna Engineering College, Nerul, Navi Mumbai",
   },
 };
 
@@ -52,20 +53,28 @@ export default async function RootLayout({
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
+    "@type": "CollegeOrUniversity",
     name: settings.college_name,
     description: settings.tagline,
     email: settings.contact_email,
     telephone: settings.contact_phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Plot No. 12, Sector-22, Opposite Nerul Railway Station, Phase-II, Nerul (West)",
+      addressLocality: "Navi Mumbai",
+      addressRegion: "Maharashtra",
+      postalCode: "400706",
+      addressCountry: "IN",
+    },
   };
 
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${lora.variable} ${mono.variable}`}
+      className={`${jakarta.variable} ${sourceSerif.variable} ${mono.variable}`}
     >
-      <body className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#c89b3c]/30 selection:text-[#0b1f3a] dark:selection:bg-[#c89b3c]/40 dark:selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans antialiased bg-[var(--background)] text-[var(--foreground)] selection:bg-[#9b1c24]/15 selection:text-[#0f2544] dark:selection:bg-[#d94e56]/25 dark:selection:text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

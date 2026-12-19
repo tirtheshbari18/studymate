@@ -64,7 +64,7 @@ export function GlobalSearchBar({
     Promise.resolve().then(() => {
       if (!active) return;
       try {
-        const stored = window.localStorage.getItem("kce_recent_searches");
+        const stored = window.localStorage.getItem("tec_recent_searches");
         if (stored) setRecent(JSON.parse(stored));
       } catch {
         // ignore
@@ -115,7 +115,7 @@ export function GlobalSearchBar({
     );
     setRecent(updated);
     try {
-      window.localStorage.setItem("kce_recent_searches", JSON.stringify(updated));
+      window.localStorage.setItem("tec_recent_searches", JSON.stringify(updated));
     } catch {
       // ignore
     }
@@ -149,8 +149,8 @@ export function GlobalSearchBar({
             setOpen(true);
           }}
           placeholder={placeholder || strings.hero.searchPlaceholder}
-          className={`w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm focus:border-[#c89b3c] focus:outline-none focus:ring-2 focus:ring-[#c89b3c]/25 ${
-            size === "lg" ? "h-13 pl-11 pr-28 text-sm sm:text-base" : "h-10 pl-10 pr-20 text-sm"
+          className={`w-full rounded-[4px] border border-[#d6d2c9] dark:border-[#2a3342] bg-white dark:bg-[#141a23] text-[#141a24] dark:text-[#eceae4] focus:border-[#9b1c24] focus:outline-none focus:ring-2 focus:ring-[#9b1c24]/20 ${
+            size === "lg" ? "h-12 pl-11 pr-28 text-sm sm:text-base" : "h-10 pl-10 pr-20 text-sm"
           }`}
         />
         {query && (
@@ -167,8 +167,8 @@ export function GlobalSearchBar({
         )}
         <button
           type="submit"
-          className={`absolute right-1.5 rounded-lg bg-[#0b1f3a] dark:bg-blue-600 font-semibold text-white hover:bg-[#16375b] dark:hover:bg-blue-500 transition-colors cursor-pointer ${
-            size === "lg" ? "h-10 px-4 text-sm" : "h-7 px-3 text-xs"
+          className={`absolute right-1.5 rounded-[3px] bg-[#0f2544] dark:bg-[#1e4378] font-semibold text-white hover:bg-[#173660] transition-colors cursor-pointer ${
+            size === "lg" ? "h-9 px-4 text-xs" : "h-7 px-3 text-xs"
           }`}
         >
           Search
@@ -176,17 +176,17 @@ export function GlobalSearchBar({
       </form>
 
       {open && (suggestions.length > 0 || recent.length > 0 || loading) && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1b2f] shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-[4px] border border-[#d6d2c9] dark:border-[#2a3342] bg-white dark:bg-[#141a23] shadow-lg">
           {loading && (
             <div className="px-4 py-3 text-xs text-slate-500">
-              Searching departments, subjects, questions, faculty, notices &amp; events...
+              Searching departments, courses, subjects, questions, faculty, notices &amp; events...
             </div>
           )}
 
           {!loading && suggestions.length > 0 && (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              <div className="px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Instant Matches
+            <div className="divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
+              <div className="px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Matching Records
               </div>
               {suggestions.map((item, idx) => {
                 const Icon = ICON_BY_KIND[item.kind] || FileText;
@@ -198,20 +198,20 @@ export function GlobalSearchBar({
                       saveRecentSearch(query);
                       setOpen(false);
                     }}
-                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors"
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-[#f7f4ee] dark:hover:bg-[#1b222e] transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="h-4 w-4 shrink-0 text-[#0b1f3a] dark:text-[#e5be67]" />
+                      <Icon className="h-4 w-4 shrink-0 text-[#9b1c24] dark:text-[#d94e56]" />
                       <div className="min-w-0">
-                        <div className="truncate font-medium text-slate-800 dark:text-slate-100">
+                        <div className="truncate font-medium text-[#141a24] dark:text-slate-100">
                           {item.label}
                         </div>
                         {item.subtitle && (
-                          <div className="truncate text-[11px] text-slate-500">{item.subtitle}</div>
+                          <div className="truncate text-[11px] text-[#4b5563] dark:text-[#9aa4b2]">{item.subtitle}</div>
                         )}
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#0b1f3a] dark:text-[#e5be67] capitalize">
+                    <span className="shrink-0 rounded-[3px] border border-[#dfdcd5] dark:border-[#2a3444] bg-[#faf9f6] dark:bg-[#1b222e] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0f2544] dark:text-[#cbd5e1] capitalize">
                       {item.badge || item.kind}
                     </span>
                   </Link>

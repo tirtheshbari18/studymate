@@ -43,7 +43,7 @@ export function PdfViewerModal({
             <span className="truncate">{title}</span>
           </DialogTitle>
           <DialogDescription>
-            Kasturi College of Engineering — Document Preview &amp; Download
+            Terna Engineering College, Nerul — Document Preview &amp; Download
           </DialogDescription>
         </DialogHeader>
 

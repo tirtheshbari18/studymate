@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const db = readDemoDb();
     const payload = {
       exported_at: new Date().toISOString(),
-      institution: "Kasturi College of Engineering",
+      institution: "Terna Engineering College, Nerul, Navi Mumbai",
       profile: user,
       bookmarks: db.bookmarks.filter((b) => b.user_id === user.id),
       personal_notes: db.personal_notes.filter((n) => n.user_id === user.id),
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Content-Disposition": 'attachment; filename="kasturi-college-my-data.json"',
+        "Content-Disposition": 'attachment; filename="terna-engineering-my-data.json"',
       },
     });
   }

@@ -1,8 +1,8 @@
 {
-  "name": "kasturi-college-of-engineering",
+  "name": "terna-engineering-college",
   "version": "1.0.0",
   "private": true,
-  "description": "Kasturi College of Engineering — Official-Style College Website, Academic Portal, Study Resources, Faculty & Admin Platform",
+  "description": "Terna Engineering College, Nerul, Navi Mumbai — Official-Style Institutional Website, Academic Portal, Study Resources, Faculty & Admin Platform",
   "engines": {
     "node": ">=20.0.0"
   },

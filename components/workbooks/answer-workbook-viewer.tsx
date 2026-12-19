@@ -383,7 +383,7 @@ export function AnswerWorkbookViewer({
             {localized?.title || question.title}
           </h1>
           <p className="mt-2 text-xs text-blue-100 flex flex-wrap gap-x-4 gap-y-1">
-            <span>{department?.name || "Kasturi College of Engineering"}</span>
+            <span>{department?.name || "Terna Engineering College"}</span>
             <span>• {subject.title} ({subject.code})</span>
             <span>• {chapter.title}</span>
             <span>• Target Length: {question.estimated_length}</span>

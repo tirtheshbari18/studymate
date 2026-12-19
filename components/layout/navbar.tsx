@@ -95,12 +95,12 @@ export function Navbar({
       label: strings.nav.about,
       href: "/about",
       items: [
-        { label: "About College", href: "/about" },
-        { label: "History & Heritage", href: "/about#history" },
+        { label: "Institution Profile", href: "/about" },
+        { label: "History & Trust (Est. 1991)", href: "/about#history" },
         { label: "Vision & Mission", href: "/about#vision-mission" },
-        { label: "Principal's Message", href: "/about#principal" },
-        { label: "Management & Governance", href: "/about#management" },
-        { label: "Infrastructure & Policies", href: "/about#policies" },
+        { label: "Principal's Office", href: "/about#principal" },
+        { label: "Management & Affiliations", href: "/about#management" },
+        { label: "Policies & Disclosures", href: "/about#policies" },
       ],
     },
     {
@@ -112,9 +112,9 @@ export function Navbar({
         { label: "Courses & Programs", href: "/academics/courses" },
         { label: "Academic Calendar", href: "/academics/calendar" },
         { label: "Academic Regulations", href: "/academics/regulations" },
-        { label: "Syllabus", href: "/academics/syllabus" },
+        { label: "Syllabus Structure", href: "/academics/syllabus" },
         { label: "Examination Information", href: "/academics/examinations" },
-        { label: "Results & Notifications", href: "/academics/results" },
+        { label: "Results & Circulars", href: "/academics/results" },
         { label: "Faculty Directory", href: "/faculty" },
       ],
     },
@@ -123,9 +123,9 @@ export function Navbar({
       label: strings.nav.departments,
       href: "/departments",
       items: [
-        { label: "All Departments", href: "/departments" },
-        ...departments.slice(0, 7).map((d) => ({
-          label: d.name.replace(" (Demo Example)", ""),
+        { label: "All Engineering Departments", href: "/departments" },
+        ...departments.slice(0, 8).map((d) => ({
+          label: d.name,
           href: `/departments/${d.slug}`,
         })),
       ],
@@ -155,38 +155,37 @@ export function Navbar({
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#060f1d]/95 backdrop-blur-md">
-      {/* Institutional Top Utility Strip */}
-      <div className="bg-[#0b1f3a] text-slate-200 border-b border-[#c89b3c]/30">
+    <header className="no-print sticky top-0 z-40 w-full border-b border-[#dfdcd5] dark:border-[#252e3d] bg-white dark:bg-[#0d1117]">
+      {/* Institutional Affiliation Bar */}
+      <div className="bg-[#0f2544] text-[#dce4f0] border-b-2 border-[#9b1c24]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:px-6">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-[#e5be67] font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#e5be67]" />
-              Demo Portal • Editable Institutional Placeholders
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white">
+              Terna Public Charitable Trust • DTE Code: 03190 • Nerul, Navi Mumbai
             </span>
-            <span className="hidden md:inline-flex items-center gap-1 text-slate-300">
-              <Mail className="h-3 w-3 text-[#c89b3c]" />
-              {settings.contact_email}
+            <span className="hidden md:inline-flex items-center gap-1.5 text-[#cbd5e1]">
+              <Mail className="h-3 w-3 text-[#d98a8e]" />
+              {settings.admissions_email}
             </span>
-            <span className="hidden lg:inline-flex items-center gap-1 text-slate-300">
-              <Phone className="h-3 w-3 text-[#c89b3c]" />
-              {settings.contact_phone}
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#cbd5e1]">
+              <Phone className="h-3 w-3 text-[#d98a8e]" />
+              022-61115444
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Link href="/notices" className="hover:text-[#e5be67] transition-colors">
-              Notices
+          <div className="flex items-center gap-3 text-[11px] font-medium">
+            <Link href="/notices" className="hover:text-white underline-offset-4 hover:underline">
+              Circulars
             </Link>
-            <span className="text-slate-600">|</span>
-            <Link href="/faculty" className="hover:text-[#e5be67] transition-colors">
+            <span className="text-slate-600">/</span>
+            <Link href="/faculty" className="hover:text-white underline-offset-4 hover:underline">
               Faculty Directory
             </Link>
-            <span className="text-slate-600 hidden sm:inline">|</span>
+            <span className="text-slate-600 hidden sm:inline">/</span>
             <Link
               href="/faculty-portal"
               prefetch={false}
-              className="hidden sm:inline hover:text-[#e5be67] transition-colors"
+              className="hidden sm:inline hover:text-white underline-offset-4 hover:underline"
             >
               Faculty Portal
             </Link>
@@ -194,46 +193,37 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Main Navigation Bar */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
-        {/* College Emblem & Name */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
-          {settings.logo_url ? (
-             
-            <img
-              src={settings.logo_url}
-              alt={`${settings.college_name} Logo`}
-              className="h-10 w-10 rounded-xl object-contain border border-[#c89b3c]/50 bg-white p-0.5"
-            />
-          ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0b1f3a] to-[#173d6e] text-[#e5be67] border border-[#c89b3c]/60 shadow-sm">
-              <span className="font-serif-display text-sm font-bold tracking-wider">
-                {settings.short_code || "KCE"}
-              </span>
-            </div>
-          )}
+      {/* Main Navigation Row */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-3 shrink-0 min-w-0 group">
+          {/* Custom SVG Crest / Uploaded Logo */}
+          <img
+            src={settings.logo_url || "/images/tec-crest.svg"}
+            alt={`${settings.college_name} Emblem`}
+            className="h-10 w-10 rounded-[4px] object-contain border border-[#dfdcd5] dark:border-[#2a3342] bg-white p-0.5 shrink-0"
+          />
           <div className="leading-tight min-w-0">
-            <span className="block truncate text-sm sm:text-base font-extrabold tracking-tight text-[#0b1f3a] dark:text-white">
+            <span className="block truncate font-serif-display text-sm sm:text-base font-bold tracking-tight text-[#0f2544] dark:text-white">
               {settings.college_name}
             </span>
-            <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-[#9a7222] dark:text-[#e5be67]">
-              Engineering &amp; Technology Portal
+            <span className="hidden sm:block text-[10px] font-medium tracking-wide text-[#4b5563] dark:text-[#9aa4b2]">
+              Nerul, Navi Mumbai • Autonomous Institution
             </span>
           </div>
         </Link>
 
-        {/* Desktop Links + Dropdowns */}
+        {/* Desktop Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center gap-0.5"
+          className="hidden xl:flex items-center gap-1"
           onMouseLeave={() => setOpenMenu(null)}
         >
           <Link
             href="/"
-            className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
+            className={`px-2.5 py-2 text-xs font-semibold transition-colors border-b-2 ${
               pathname === "/"
-                ? "bg-[#0b1f3a]/8 text-[#0b1f3a] dark:bg-blue-950/60 dark:text-[#e5be67]"
-                : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "border-[#9b1c24] text-[#0f2544] dark:border-[#d94e56] dark:text-white"
+                : "border-transparent text-[#374151] dark:text-[#cbd5e1] hover:text-[#0f2544] dark:hover:text-white"
             }`}
           >
             {strings.nav.home}
@@ -251,25 +241,25 @@ export function Navbar({
                   type="button"
                   aria-expanded={openMenu === group.key}
                   onClick={() => setOpenMenu((cur) => (cur === group.key ? null : group.key))}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold transition-colors border-b-2 cursor-pointer ${
                     active
-                      ? "bg-[#0b1f3a]/8 text-[#0b1f3a] dark:bg-blue-950/60 dark:text-[#e5be67]"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "border-[#9b1c24] text-[#0f2544] dark:border-[#d94e56] dark:text-white"
+                      : "border-transparent text-[#374151] dark:text-[#cbd5e1] hover:text-[#0f2544] dark:hover:text-white"
                   }`}
                 >
                   {group.label}
-                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                 </button>
 
                 {openMenu === group.key && (
-                  <div className="absolute left-0 top-full z-50 pt-1 w-60">
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1b2f] p-1.5 shadow-xl">
+                  <div className="absolute left-0 top-full z-50 pt-1 w-64">
+                    <div className="rounded-[4px] border border-[#d6d2c9] dark:border-[#2a3342] bg-white dark:bg-[#141a23] py-1.5 shadow-md">
                       {group.items.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={() => setOpenMenu(null)}
-                          className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0b1f3a] dark:hover:text-[#e5be67]"
+                          className="block px-3.5 py-2 text-xs font-medium text-[#1f2937] dark:text-[#e2e8f0] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533] hover:text-[#9b1c24] dark:hover:text-[#ef9a9f]"
                         >
                           {item.label}
                         </Link>
@@ -287,10 +277,10 @@ export function Navbar({
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
+                className={`px-2.5 py-2 text-xs font-semibold transition-colors border-b-2 ${
                   active
-                    ? "bg-[#0b1f3a]/8 text-[#0b1f3a] dark:bg-blue-950/60 dark:text-[#e5be67]"
-                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "border-[#9b1c24] text-[#0f2544] dark:border-[#d94e56] dark:text-white"
+                    : "border-transparent text-[#374151] dark:text-[#cbd5e1] hover:text-[#0f2544] dark:hover:text-white"
                 }`}
               >
                 {link.label}
@@ -298,7 +288,6 @@ export function Navbar({
             );
           })}
 
-          {/* Student Corner Dropdown */}
           <div
             className="relative"
             onMouseEnter={() => setOpenMenu("studentCorner")}
@@ -307,25 +296,25 @@ export function Navbar({
               type="button"
               aria-expanded={openMenu === "studentCorner"}
               onClick={() => setOpenMenu((cur) => (cur === "studentCorner" ? null : "studentCorner"))}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold transition-colors border-b-2 cursor-pointer ${
                 pathname.startsWith("/student-corner") || pathname.startsWith("/dashboard")
-                  ? "bg-[#0b1f3a]/8 text-[#0b1f3a] dark:bg-blue-950/60 dark:text-[#e5be67]"
-                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "border-[#9b1c24] text-[#0f2544] dark:border-[#d94e56] dark:text-white"
+                  : "border-transparent text-[#374151] dark:text-[#cbd5e1] hover:text-[#0f2544] dark:hover:text-white"
               }`}
             >
               {strings.nav.studentCorner}
-              <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+              <ChevronDown className="h-3.5 w-3.5 opacity-60" />
             </button>
             {openMenu === "studentCorner" && (
               <div className="absolute right-0 top-full z-50 pt-1 w-64">
-                <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1b2f] p-1.5 shadow-xl">
+                <div className="rounded-[4px] border border-[#d6d2c9] dark:border-[#2a3342] bg-white dark:bg-[#141a23] py-1.5 shadow-md">
                   {dropdownGroups[3].items.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       prefetch={false}
                       onClick={() => setOpenMenu(null)}
-                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0b1f3a] dark:hover:text-[#e5be67]"
+                      className="block px-3.5 py-2 text-xs font-medium text-[#1f2937] dark:text-[#e2e8f0] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533] hover:text-[#9b1c24] dark:hover:text-[#ef9a9f]"
                     >
                       {item.label}
                     </Link>
@@ -337,10 +326,10 @@ export function Navbar({
 
           <Link
             href="/notices"
-            className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
+            className={`px-2.5 py-2 text-xs font-semibold transition-colors border-b-2 ${
               pathname.startsWith("/notices")
-                ? "bg-[#0b1f3a]/8 text-[#0b1f3a] dark:bg-blue-950/60 dark:text-[#e5be67]"
-                : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "border-[#9b1c24] text-[#0f2544] dark:border-[#d94e56] dark:text-white"
+                : "border-transparent text-[#374151] dark:text-[#cbd5e1] hover:text-[#0f2544] dark:hover:text-white"
             }`}
           >
             {strings.nav.notices}
@@ -348,34 +337,33 @@ export function Navbar({
 
           <Link
             href="/contact"
-            className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
+            className={`px-2.5 py-2 text-xs font-semibold transition-colors border-b-2 ${
               pathname.startsWith("/contact")
-                ? "bg-[#0b1f3a]/8 text-[#0b1f3a] dark:bg-blue-950/60 dark:text-[#e5be67]"
-                : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "border-[#9b1c24] text-[#0f2544] dark:border-[#d94e56] dark:text-white"
+                : "border-transparent text-[#374151] dark:text-[#cbd5e1] hover:text-[#0f2544] dark:hover:text-white"
             }`}
           >
             {strings.nav.contact}
           </Link>
         </nav>
 
-        {/* Right Controls */}
+        {/* Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           <Link
             href="/search"
             aria-label="Global Search"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dfdcd5] dark:border-[#2a3342] text-[#374151] dark:text-[#cbd5e1] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533]"
           >
             <Search className="h-4 w-4" />
           </Link>
 
-          {/* Language Switcher */}
-          <div className="hidden sm:flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-1.5 py-1">
-            <Languages className="h-3.5 w-3.5 text-slate-500 mr-1" />
+          <div className="hidden sm:flex items-center rounded-[4px] border border-[#dfdcd5] dark:border-[#2a3342] bg-[#faf9f6] dark:bg-[#141a23] px-1.5 h-9">
+            <Languages className="h-3.5 w-3.5 text-[#6b7280] mr-1" />
             <select
               aria-label="Select interface language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-              className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-semibold text-[#141a24] dark:text-[#eceae4] focus:outline-none cursor-pointer"
             >
               <option value="en">EN</option>
               <option value="hi">HI</option>
@@ -383,58 +371,56 @@ export function Navbar({
             </select>
           </div>
 
-          {/* Theme Toggle */}
           {mounted && (
             <button
               type="button"
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dfdcd5] dark:border-[#2a3342] text-[#374151] dark:text-[#cbd5e1] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533] cursor-pointer"
             >
               {theme === "dark" ? (
-                <Sun className="h-4 w-4 text-[#e5be67]" />
+                <Sun className="h-4 w-4 text-[#d9a65a]" />
               ) : (
                 <Moon className="h-4 w-4" />
               )}
             </button>
           )}
 
-          {/* Notifications Bell */}
           {user && (
             <div className="relative">
               <button
                 type="button"
                 aria-label="Notifications"
                 onClick={() => setNotifOpen((v) => !v)}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dfdcd5] dark:border-[#2a3342] text-[#374151] dark:text-[#cbd5e1] hover:bg-[#f2efe9] dark:hover:bg-[#1d2533] cursor-pointer"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c89b3c] px-1 text-[10px] font-bold text-[#0b1f3a]">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-[3px] bg-[#9b1c24] px-1 text-[10px] font-bold text-white">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1b2f] shadow-xl">
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-2.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-[4px] border border-[#d6d2c9] dark:border-[#2a3342] bg-white dark:bg-[#141a23] shadow-md">
+                  <div className="flex items-center justify-between border-b border-[#e5e2db] dark:border-[#252e3d] px-4 py-2.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#4b5563] dark:text-[#cbd5e1]">
                       Notifications
                     </span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={handleMarkAllRead}
-                        className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-[#9b1c24] dark:text-[#ef9a9f] hover:underline cursor-pointer"
                       >
                         Mark all read
                       </button>
                     )}
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#ece9e2] dark:divide-[#252e3d]">
                     {notifications.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-500">
+                      <div className="p-4 text-center text-xs text-[#6b7280]">
                         No notifications yet.
                       </div>
                     ) : (
@@ -443,14 +429,14 @@ export function Navbar({
                           key={n.id}
                           href={n.link_url || "/dashboard"}
                           onClick={() => setNotifOpen(false)}
-                          className={`block px-4 py-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
-                            !n.is_read ? "bg-blue-50/50 dark:bg-blue-950/20" : ""
+                          className={`block px-4 py-3 text-xs hover:bg-[#faf9f6] dark:hover:bg-[#1b222e] ${
+                            !n.is_read ? "bg-[#fdf2f2]/60 dark:bg-[#2c1418]/40" : ""
                           }`}
                         >
-                          <div className="font-semibold text-slate-900 dark:text-slate-100">
+                          <div className="font-semibold text-[#141a24] dark:text-white">
                             {n.title}
                           </div>
-                          <div className="mt-0.5 text-slate-600 dark:text-slate-400 line-clamp-2">
+                          <div className="mt-0.5 text-[#4b5563] dark:text-[#9aa4b2] line-clamp-2">
                             {n.message}
                           </div>
                         </Link>
@@ -462,7 +448,6 @@ export function Navbar({
             </div>
           )}
 
-          {/* Account / Auth Buttons */}
           {user ? (
             <div className="hidden md:flex items-center gap-1.5">
               <Button asChild size="sm" variant="outline">
@@ -480,7 +465,7 @@ export function Navbar({
                 </Button>
               )}
               {user.role === "admin" && (
-                <Button asChild size="sm" variant="gold">
+                <Button asChild size="sm" variant="crimson">
                   <Link href="/admin">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     Admin
@@ -493,6 +478,7 @@ export function Navbar({
                 aria-label="Logout"
                 onClick={handleLogout}
                 title="Logout"
+                className="h-9 w-9"
               >
                 <LogOut className="h-4 w-4" />
               </Button>
@@ -505,21 +491,20 @@ export function Navbar({
             </div>
           )}
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             aria-label="Toggle mobile menu"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex xl:hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+            className="inline-flex xl:hidden h-10 w-10 items-center justify-center rounded-[4px] border border-[#dfdcd5] dark:border-[#2a3342] text-[#141a24] dark:text-white"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer — Touch-Friendly Android Navigation */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060f1d] px-4 py-4 space-y-3 max-h-[82vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-[#dfdcd5] dark:border-[#252e3d] bg-[#faf9f6] dark:bg-[#0d1117] px-4 py-4 space-y-4 max-h-[82vh] overflow-y-auto">
           <div className="grid grid-cols-2 gap-2">
             {[
               { href: "/", label: strings.nav.home },
@@ -539,20 +524,20 @@ export function Navbar({
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg border border-slate-100 dark:border-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="flex min-h-11 items-center rounded-[4px] border border-[#e3dfd6] dark:border-[#252e3d] bg-white dark:bg-[#141a23] px-3 text-xs font-semibold text-[#141a24] dark:text-[#eceae4] hover:border-[#9b1c24]"
               >
                 {link.label}
               </Link>
             ))}
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-medium text-slate-500">Language</span>
+          <div className="flex items-center justify-between pt-3 border-t border-[#dfdcd5] dark:border-[#252e3d]">
+            <span className="text-xs font-medium text-[#4b5563]">Interface Language</span>
             <select
               aria-label="Mobile language selector"
               value={language}
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-              className="rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1 text-xs font-semibold"
+              className="min-h-10 rounded-[4px] border border-[#d6d2c9] dark:border-[#2a3342] bg-white dark:bg-[#141a23] px-3 py-1 text-xs font-semibold"
             >
               <option value="en">English</option>
               <option value="hi">हिन्दी</option>
@@ -561,38 +546,38 @@ export function Navbar({
           </div>
 
           {user ? (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <Button asChild size="sm" variant="outline" className="flex-1">
+            <div className="flex flex-wrap gap-2 pt-3 border-t border-[#dfdcd5] dark:border-[#252e3d]">
+              <Button asChild size="lg" variant="outline" className="flex-1 min-h-11">
                 <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
                   <GraduationCap className="h-4 w-4" /> Student Portal
                 </Link>
               </Button>
               {(user.role === "faculty" || user.role === "admin") && (
-                <Button asChild size="sm" variant="outline" className="flex-1">
+                <Button asChild size="lg" variant="outline" className="flex-1 min-h-11">
                   <Link href="/faculty-portal" onClick={() => setMobileOpen(false)}>
                     Faculty Portal
                   </Link>
                 </Button>
               )}
               {user.role === "admin" && (
-                <Button asChild size="sm" variant="gold" className="flex-1">
+                <Button asChild size="lg" variant="crimson" className="flex-1 min-h-11">
                   <Link href="/admin" onClick={() => setMobileOpen(false)}>
                     Admin
                   </Link>
                 </Button>
               )}
-              <Button size="sm" variant="destructive" onClick={handleLogout} className="w-full">
+              <Button size="lg" variant="destructive" onClick={handleLogout} className="w-full min-h-11">
                 Logout ({user.full_name.split(" ")[0]})
               </Button>
             </div>
           ) : (
             <div className="flex gap-2 pt-2">
-              <Button asChild size="sm" variant="outline" className="flex-1">
+              <Button asChild size="lg" variant="outline" className="flex-1 min-h-11">
                 <Link href="/login" onClick={() => setMobileOpen(false)}>
                   Login
                 </Link>
               </Button>
-              <Button asChild size="sm" className="flex-1">
+              <Button asChild size="lg" className="flex-1 min-h-11">
                 <Link href="/register" onClick={() => setMobileOpen(false)}>
                   Register
                 </Link>

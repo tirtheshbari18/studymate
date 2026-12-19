@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Contact & Feedback",
   description:
-    "Contact Kasturi College of Engineering or submit Student, Faculty, and Visitor feedback.",
+    "Contact Terna Engineering College, Nerul, Navi Mumbai or submit Student, Faculty, and Visitor feedback.",
 };
 
 export default function ContactPage() {
